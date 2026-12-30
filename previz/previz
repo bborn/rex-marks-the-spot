@@ -1,0 +1,45 @@
+#!/bin/bash
+# previz STEP... : makes the free low-res draft of the snack scene. Run setup.sh once first.
+#   bake    body animation for Mia, Leo, Jetplane and the props     faces   talking faces (after any change to the bake)
+#   film    writes and compiles the film                            cameras pick cameras again from camera/snacks_cards.json
+#   sound   effects and forest timed from the animation             check   elbow folds and bouncing, as numbers
+#   look F..  quick stills of frames F.. into work/out/look.jpg     draft [A B]  frames A..B-1 (all 1104), then the mp4
+#   all     bake faces film sound draft
+# STEP=2 renders every second frame. DIALOGUE=voices.wav mixes speech in (48 kHz, starts at 0).
+set -euo pipefail
+P="$(cd "$(dirname "$0")" && pwd)"; export PREVIZ_WORK="${PREVIZ_WORK:-$P/work}"; W="$PREVIZ_WORK"; T="$W/bloodshot/target"; PY="$W/venv/bin/python"; OUT="$W/out"
+export PYTHONDONTWRITEBYTECODE=1 PYTHONWARNINGS=ignore; FILM=scene26n; FRAMES=1104; MIA="$W/models/mia_walking.glb"; LEO="$W/models/leo_meshy.glb"
+[ -x "$PY" ] || { echo "run previz/setup.sh first"; exit 1; }; mkdir -p "$OUT" "$T"/{people,s26/common,s26v2,s26n}
+bake(){
+  [ -s "$T/s26n/leo4.png" ] || {
+    "$PY" "$P/body/bake.py" "$MIA" "$LEO" "$T/people"
+    "$PY" "$P/body/s26_build.py" "$MIA" "$LEO" "$T/s26/common" "$W/mesh.pkl"
+    "$PY" "$P/body/maps.py" "$T/s26/common" 3; "$PY" "$P/body/s26b_tex.py"; "$PY" "$P/body/shirt.py"; }
+  "$PY" "$P/body/s26n_anim.py"; }
+faces(){
+  local A="$W/face-mia" B="$W/face-leo" M="$P/face/mia" L="$P/face/leo"; mkdir -p "$A" "$B"; ln -sfn "$W/facekit" "$A/kit"
+  [ -s "$A/ict.npz" ] || (cd "$A"; "$PY" "$M/ict.py" >/dev/null); ln -sf "$A/ict.npz" "$B/ict.npz"
+  export OMP_NUM_THREADS=4 OPENBLAS_NUM_THREADS=4
+  # the fits only depend on the models, so they are kept
+  [ -s "$A/fit.npz" ] || (cd "$A"; "$PY" "$M/extract.py"; "$PY" "$M/front.py"; "$PY" "$M/fit.py")
+  (cd "$A"; "$PY" "$M/rig.py" >/dev/null; "$PY" "$M/tex.py"; "$PY" "$M/join.py" pre; "$PY" "$M/tex_b.py"; OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 nice "$PY" "$M/bones.py"; "$PY" "$M/join.py" post)
+  (cd "$B"; "$PY" "$L/front.py"; [ -s fit.npz ] || "$PY" "$L/fit.py"; "$PY" "$L/body.py"; "$PY" "$L/rig.py" >/dev/null; "$PY" "$L/tex.py"; OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 nice "$PY" "$L/bones.py"; "$PY" "$L/join.py"); }
+film(){ "$PY" "$P/film/make_film.py"; flock "$W/build.lock" "$P/container/run.sh" film ./scripts/bloodshot build $FILM | tail -3; [ -x "$T/$FILM" ]; }
+cameras(){ (cd "$P/camera"; OPENBLAS_NUM_THREADS=1 "$PY" cams.py snacks_cards.json "$OUT/snacks.json"); echo "compare with camera/snacks.json, then copy it over and run: previz film"; }
+sound(){ "$PY" "$P/sound/autofoley.py" "$P/body/s26n_anim.py" "$OUT/sound" ${DIALOGUE:+"$DIALOGUE"}; }
+check(){ "$PY" "$P/body/elbow.py"; "$PY" "$P/body/bounce.py" "$P/body/s26n_anim.py"; }
+frames(){ # DIR F... : renders the missing ones, two jobs at once, three tries
+  local D=$1 t L; shift; mkdir -p "$T/$D"; export D FILM P; export BLOODSHOT_SPP=${SPP:-8}
+  for t in 1 2 3; do L=$(for f in "$@"; do [ -s "$T/$D/f$f.png" ] || echo "f$f"; done); [ -z "$L" ] && break
+    echo "$(echo "$L" | wc -l) frames to render"; echo "$L" | xargs -n 24 | tr ' ' ',' | xargs -P "${JOBS:-2}" -I{} bash -c '"$P/container/run.sh" film timeout 600 ./target/$FILM --size 640x360 --scale 1 --stills target/$D --at {} --no-audio 2>&1 | grep -iE "error|panic" || true'; done
+  for f in "$@"; do [ -s "$T/$D/f$f.png" ] || { echo "frame $f did not render"; return 1; }; done
+  "$P/container/run.sh" film python3 -I /tools/denoise.py "target/$D" 640x360; }
+look(){ rm -rf "${T:?}/look"; frames look "$@"; local c=$(( $# < 4 ? $# : 4 )); ffmpeg -v error -y -pattern_type glob -i "$T/look/dn/f*.png" -vf "tile=${c}x$(( ($#+c-1)/c )):padding=4" -frames:v 1 -q:v 3 "$OUT/look.jpg"; echo "$OUT/look.jpg"; }
+draft(){ local a=${1:-0} b=${2:-$FRAMES} s=${STEP:-1} S=() d; rm -rf "${T:?}/draft"; frames draft $(seq "$a" "$s" $((b-1)))
+  [ -s "$OUT/sound/mix.wav" ] && S=(-ss "$(awk "BEGIN{print $a/24}")" -i "$OUT/sound/mix.wav" -map 0:v -map 1:a -c:a aac -b:a 160k -shortest)
+  ffmpeg -v error -y -framerate "24/$s" -pattern_type glob -i "$T/draft/dn/f*.png" "${S[@]}" -vf "eq=saturation=0.9,format=yuv420p" -r 24 -c:v libx264 -crf 22 -movflags +faststart "$OUT/draft.mp4"; echo "$OUT/draft.mp4"; }
+case "${1:-}" in
+  look) shift; look "$@";; draft) shift; draft "$@";; all) bake; faces; film; sound; draft;;
+  bake|faces|film|cameras|sound|check) for s in "$@"; do $s; done;;
+  *) sed -n '2,8p' "$0"; exit 1;;
+esac
