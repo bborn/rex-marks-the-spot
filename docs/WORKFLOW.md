@@ -1,5 +1,7 @@
 # Rex Marks the Spot - Production Workflow
 
+> Scenes are now drafted in 3D first, for free, with [`previz/`](../previz/README.md). Where this page differs, that guide is current.
+
 ## Three Parallel Workstreams
 
 ### 1. Production (Making the Movie)

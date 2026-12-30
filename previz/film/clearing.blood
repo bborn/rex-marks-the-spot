@@ -1,0 +1,1638 @@
+/// Scene 26, the kids meet Jetplane: five guide shots on one timeline for the restyle pass. Fairy Dinosaur Date Night.
+/// body/s26n_anim.py poses everything, the camera included; this file holds the set and the sculpts.
+/// One unit is about one metre. Y up, camera looks down -Z.
+namespace bloodshot.scene26g
+
+priv fn v(x: f32, y: f32, z: f32) -> bloodshot.V3 { bloodshot.v3(x, y, z) }
+priv fn srgb(r: u8, g: u8, b: u8) -> bloodshot.V3 { bloodshot.V3.srgb(r, g, b) }
+priv fn lerp(a: f32, b: f32, t: f32) -> f32 { a + (b - a) * t }
+priv fn blend(a: bloodshot.V3, b: bloodshot.V3, t: f32) -> bloodshot.V3 { a.mul(1.0 - t).add(b.mul(t)) }
+priv fn low(a: f32, b: f32) -> f32 { if a < b { a } else { b } }
+priv fn high(a: f32, b: f32) -> f32 { if a > b { a } else { b } }
+priv fn soft(lo: f32, hi: f32, x: f32) -> f32 {
+    let u = ui.clamp01((x - lo) / (hi - lo))
+    u * u * (3.0 - 2.0 * u)
+}
+priv fn rand(k: u64) -> f32 {
+    let x = (k + 77).wrapping_mul(0x9e3779b97f4a7c15)
+    x = (x ^ (x >> 30)).wrapping_mul(0xbf58476d1ce4e5b9)
+    x = (x ^ (x >> 27)).wrapping_mul(0x94d049bb133111eb)
+    ((x ^ (x >> 31)) >> 40).to_f32() / 16777216.0
+}
+priv fn signed(k: u64) -> f32 { 2.0 * rand(k) - 1.0 }
+
+priv fn rot_x(a: f32) -> bloodshot.Transform3D {
+    let s = std.f32.sin(a)
+    let c = std.f32.cos(a)
+    bloodshot.Transform3D { x: v(1.0, 0.0, 0.0), y: v(0.0, c, s), z: v(0.0, -s, c), origin: v(0.0, 0.0, 0.0) }
+}
+priv fn rot_y(a: f32) -> bloodshot.Transform3D {
+    let s = std.f32.sin(a)
+    let c = std.f32.cos(a)
+    bloodshot.Transform3D { x: v(c, 0.0, -s), y: v(0.0, 1.0, 0.0), z: v(s, 0.0, c), origin: v(0.0, 0.0, 0.0) }
+}
+priv fn rot_z(a: f32) -> bloodshot.Transform3D {
+    let s = std.f32.sin(a)
+    let c = std.f32.cos(a)
+    bloodshot.Transform3D { x: v(c, s, 0.0), y: v(-s, c, 0.0), z: v(0.0, 0.0, 1.0), origin: v(0.0, 0.0, 0.0) }
+}
+priv fn put(o: bloodshot.V3, r: bloodshot.Transform3D) -> bloodshot.Transform3D {
+    bloodshot.Transform3D { x: r.x, y: r.y, z: r.z, origin: o }
+}
+
+// ---------------------------------------------------------------- the kids
+
+/// A mesh skinned on the CPU for each exposure. Layout is written by body/bsk.py.
+priv struct Actor {
+    p: Vec<bloodshot.V3>, n: Vec<bloodshot.V3>, j: Vec<u32>, w: Vec<f32>
+    poses: Vec<f32>, bones: u64, count: u64
+}
+priv const POSE_NS: u64 = 20_833_333
+priv const VERT: u64 = 52
+priv fn word(d: [u8], at: u64) -> u32 { std.bytes.load_u32_le(d, at) }
+priv fn real(d: [u8], at: u64) -> f32 { std.f32.from_bits(word(d, at)) }
+priv fn vec_at(d: [u8], at: u64) -> bloodshot.V3 { v(real(d, at), real(d, at + 4), real(d, at + 8)) }
+
+impl bloodshot.PatchSource for Actor {
+    fn sample_vertex(a: Actor, i: u64, t_ns: u64) -> bloodshot.PatchVertex {
+        // Poses are stored on the half frame, so shutter open and close both land on one.
+        let f = (t_ns + POSE_NS / 2) / POSE_NS
+        let last = a.count - 1
+        let base = (if f > last { last } else { f }) * a.bones * 12
+        let p = a.p[i]
+        let n = a.n[i]
+        let q = v(0.0, 0.0, 0.0)
+        let m = v(0.0, 0.0, 0.0)
+        let js = a.j[i]
+        for k in 0..4 {
+            let w = a.w[4 * i + k]
+            if w > 0.0 {
+                let o = base + 12 * ((js >> (8 * k).to_u32()) & 255u32).to_u64()
+                let x = v(a.poses[o], a.poses[o + 1], a.poses[o + 2])
+                let y = v(a.poses[o + 4], a.poses[o + 5], a.poses[o + 6])
+                let z = v(a.poses[o + 8], a.poses[o + 9], a.poses[o + 10])
+                q = q.add(v(x.dot(p) + a.poses[o + 3], y.dot(p) + a.poses[o + 7], z.dot(p) + a.poses[o + 11]).mul(w))
+                m = m.add(v(x.dot(n), y.dot(n), z.dot(n)).mul(w))
+            }
+        }
+        if m.length() < 0.0001 { m = v(0.0, 1.0, 0.0) }
+        bloodshot.PatchVertex { point: q, normal: m }
+    }
+}
+priv struct Cast { dyn: bloodshot.DynamicMesh3D, actor: Actor }
+priv fn load(path: str) -> Vec<u8> needs { std.sys.Fs } fails { bloodshot.Error } {
+    try { std.sys.Fs.read(path)? } catch { _ => fail bloodshot.Error { kind: bloodshot.ErrorKind.Io, detail: "people asset missing, run previz bake" } }
+}
+priv fn cast(mut g: bloodshot.Geometry3D, path: str) -> Cast needs { std.sys.Fs } fails { bloodshot.Error } {
+    let bytes = load(path)?
+    let d = bytes.view_of()
+    let nv = word(d, 0).to_u64()
+    let ni = word(d, 4).to_u64()
+    let nb = word(d, 8).to_u64()
+    let np = word(d, 12).to_u64()
+    if d.len != 16 + nv * VERT + ni * 4 + np * nb * 48 { fail bloodshot.Error { kind: bloodshot.ErrorKind.Io, detail: "people asset has the wrong size" } }
+    let a = Actor { p: Vec.with_capacity<bloodshot.V3>(nv), n: Vec.with_capacity<bloodshot.V3>(nv), j: Vec.with_capacity<u32>(nv), w: Vec.with_capacity<f32>(4 * nv), poses: Vec.with_capacity<f32>(np * nb * 12), bones: nb, count: np }
+    let m = bloodshot.Mesh3D {}
+    for i in 0..nv {
+        let o = 16 + i * VERT
+        let p = vec_at(d, o)
+        let n = vec_at(d, o + 12)
+        a.p.push(p)
+        a.n.push(n)
+        a.j.push(word(d, o + 32))
+        for k in 0..4 { a.w.push(real(d, o + 36 + 4 * k)) }
+        // glTF V runs down the image, Bloodshot V runs up.
+        m.vertex(p, n, real(d, o + 24), 1.0 - real(d, o + 28))
+    }
+    let io = 16 + nv * VERT
+    m.indices.reserve(ni)
+    for i in 0..ni { m.indices.push(word(d, io + 4 * i)) }
+    let po = io + 4 * ni
+    for i in 0..np * nb * 12 { a.poses.push(real(d, po + 4 * i)) }
+    Cast { dyn: g.add_dynamic_mesh(move m, true)?, actor: move a }
+}
+priv fn Cast.play(c: Cast, mut s: bloodshot.Scene3D, t_ns: u64, at: bloodshot.Transform3D, to: bloodshot.Transform3D, mat: bloodshot.Material3D) {
+    s.dynamic_shutter_instance(c.dyn, c.actor, bloodshot.DynamicShutterSpec { open_ns: t_ns, close_ns: t_ns + POSE_NS, open_transform: at, close_transform: to }, mat)
+}
+
+/// Rigid parts and the camera, one 3x4 per part and half frame.
+priv struct Track { m: Vec<f32>, parts: u64, count: u64 }
+priv fn track(path: str) -> Track needs { std.sys.Fs } fails { bloodshot.Error } {
+    let bytes = load(path)?
+    let d = bytes.view_of()
+    let parts = word(d, 0).to_u64()
+    let count = word(d, 4).to_u64()
+    if d.len != 8 + parts * count * 48 { fail bloodshot.Error { kind: bloodshot.ErrorKind.Io, detail: "scene track has the wrong size" } }
+    let m = Vec.with_capacity<f32>(parts * count * 12)
+    for i in 0..parts * count * 12 { m.push(real(d, 8 + 4 * i)) }
+    Track { m: move m, parts: parts, count: count }
+}
+priv fn Track.row(r: Track, part: u64, row: u64, t_ns: u64) -> [f32; 4] {
+    let f = (t_ns + POSE_NS / 2) / POSE_NS
+    let o = ((if f >= r.count { r.count - 1 } else { f }) * r.parts + part) * 12 + 4 * row
+    [r.m[o], r.m[o + 1], r.m[o + 2], r.m[o + 3]]
+}
+priv fn Track.at(r: Track, part: u64, t_ns: u64) -> bloodshot.Transform3D {
+    let a = r.row(part, 0, t_ns)
+    let b = r.row(part, 1, t_ns)
+    let c = r.row(part, 2, t_ns)
+    bloodshot.Transform3D { x: v(a[0], b[0], c[0]), y: v(a[1], b[1], c[1]), z: v(a[2], b[2], c[2]), origin: v(a[3], b[3], c[3]) }
+}
+
+// ---------------------------------------------------------------- Jetplane
+
+priv fn ell(p: bloodshot.V3, c: bloodshot.V3, r: bloodshot.V3) -> f32 {
+    let q = p.sub(c)
+    let a = v(q.x / r.x, q.y / r.y, q.z / r.z).length()
+    let b = v(q.x / (r.x * r.x), q.y / (r.y * r.y), q.z / (r.z * r.z)).length()
+    if b < 0.0001 { return -low(r.x, low(r.y, r.z)) }
+    a * (a - 1.0) / b
+}
+priv fn cube(lo: bloodshot.V3, hi: bloodshot.V3, cell: f32) -> bloodshot.SdfGrid {
+    let s = hi.sub(lo)
+    let nx = std.f32.ceil(s.x / (8.0 * cell)).to_u32() * 8u32
+    let ny = std.f32.ceil(s.y / (8.0 * cell)).to_u32() * 8u32
+    let nz = std.f32.ceil(s.z / (8.0 * cell)).to_u32() * 8u32
+    bloodshot.SdfGrid { min: lo, max: hi, nx: nx, ny: ny, nz: nz, lipschitz: 2.6 }
+}
+
+priv struct Skin { mesh: bloodshot.Mesh3D = bloodshot.Mesh3D {}, paint: Vec<bloodshot.Paint3D> = [] }
+
+/// Give every vertex appended since the last call a root-to-tip tint along V.
+priv fn Skin.dye(mut s: Skin, root: bloodshot.V3, tip: bloodshot.V3) {
+    for i in s.paint.len()..s.mesh.positions.len() {
+        s.paint.push(bloodshot.Paint3D { tint: blend(root, tip, ui.clamp01(s.mesh.uvs[i].v)), source: s.mesh.positions[i] })
+    }
+}
+
+priv fn cone(p: bloodshot.V3, a: bloodshot.V3, b: bloodshot.V3, ra: f32, rb: f32) -> f32 {
+    let pa = p.sub(a)
+    let ba = b.sub(a)
+    let h = ui.clamp01(pa.dot(ba) / ba.dot(ba))
+    pa.sub(ba.mul(h)).length() - lerp(ra, rb, h)
+}
+priv fn melt(a: f32, b: f32, k: f32) -> f32 { bloodshot.sdf_smin_quad(a, b, k) }
+
+/// Round blisters, one per Worley cell, 0..1.
+priv fn warts(p: bloodshot.V3, freq: f32, seed: u32) -> f32 {
+    let n = bloodshot.Noise { seed: seed }
+    let c = n.worley3(p.x * freq, p.y * freq, p.z * freq)
+    let b = ui.clamp01(1.0 - c.f1.value / 0.40)
+    b * b * (3.0 - 2.0 * b)
+}
+
+priv const EYE_R: f32 = 0.150
+priv fn eye_at(side: f32) -> bloodshot.V3 { v(0.215 * side, 0.475, 0.185) }
+priv fn eye_out(side: f32) -> bloodshot.V3 { v(0.42 * side, 0.10, 0.90).unit() }
+priv fn mouth_y(x: f32) -> f32 { 0.172 - 0.95 * x * x + 0.010 * std.f32.sin(15.0 * x + 0.8) }
+
+/// 1 on the cream chin and throat.
+priv fn chin(p: bloodshot.V3) -> f32 {
+    soft(-0.05, 0.10, p.z) * (1.0 - soft(-0.030, 0.012, p.y - mouth_y(p.x)))
+}
+
+@derive(Copy)
+priv struct Head { fine: bool }
+impl bloodshot.SdfField for Head {
+    fn dist(f: Head, p: bloodshot.V3) -> f32 {
+        let d = ell(p, v(0.0, 0.345, 0.0), v(0.345, 0.300, 0.315))
+        d = melt(d, ell(p, v(0.0, 0.235, 0.190), v(0.320, 0.172, 0.225)), 0.12)
+        d = melt(d, ell(p, v(0.0, 0.105, 0.135), v(0.275, 0.122, 0.225)), 0.07)
+        for s in [-1.0f32, 1.0f32] {
+            // A fleshy cup holds each eyeball and shows as a baggy rim.
+            let q = p.sub(eye_at(s))
+            let cup = bloodshot.sdf_smax_quad(q.length() - EYE_R - 0.030, q.dot(eye_out(s)) - 0.030, 0.03)
+            d = melt(d, cup, 0.05)
+        }
+        // Warts stay off the lips.
+        let lip = soft(0.03, 0.09, std.f32.abs(p.y - mouth_y(p.x))) + 1.0 - soft(0.0, 0.15, p.z)
+        let bare = ui.clamp01(lip) * (1.0 - 0.6 * chin(p))
+        d = d - 0.022 * bare * warts(p, 9.0, 11u32) - 0.008 * bare * warts(p, 21.0, 12u32)
+        if p.z > 0.02 && std.f32.abs(p.x) < 0.33 {
+            let open = 0.011 + 0.016 * soft(0.16, 0.0, std.f32.abs(p.x + 0.03))
+            let gap = std.f32.abs(p.y - mouth_y(p.x)) - open
+            let groove = high(gap, high(-d - 0.085, std.f32.abs(p.x) - 0.285))
+            d = bloodshot.sdf_smax_quad(d, -groove, 0.014)
+        }
+        for s in [-1.0f32, 1.0f32] {
+            d = bloodshot.sdf_smax_quad(d, -(ell(p, v(0.062 * s, 0.290, 0.405), v(0.022, 0.015, 0.035))), 0.014)
+        }
+        d
+    }
+}
+priv fn head_tint(p: bloodshot.V3) -> bloodshot.V3 {
+    let w = warts(p, 9.0, 11u32)
+    let n = bloodshot.Noise { seed: 5u32 }
+    let m = n.perlin3(p.x * 6.0, p.y * 6.0, p.z * 6.0).value
+    let c = blend(srgb(47u8, 135u8, 120u8), srgb(112u8, 196u8, 170u8), ui.clamp01(0.32 + 0.55 * w + 0.5 * m))
+    c = blend(c, srgb(210u8, 188u8, 140u8), chin(p))
+    for s in [-1.0f32, 1.0f32] {
+        let r = p.sub(eye_at(s)).length() - EYE_R
+        c = blend(c, srgb(98u8, 88u8, 122u8), 0.80 * soft(0.075, 0.02, r))
+    }
+    // Inside of the lips.
+    let gap = std.f32.abs(p.y - mouth_y(p.x))
+    if p.z > 0.05 && std.f32.abs(p.x) < 0.29 { c = blend(c, srgb(92u8, 38u8, 40u8), 0.9 * soft(0.026, 0.010, gap)) }
+    c
+}
+
+priv const ARM: bloodshot.V3 = bloodshot.V3 { x: 0.265, y: 0.705, z: 0.075 }
+@derive(Copy)
+priv struct Body { fine: bool }
+impl bloodshot.SdfField for Body {
+    fn dist(f: Body, p: bloodshot.V3) -> f32 {
+        let d = ell(p, v(0.0, 0.405, 0.020), v(0.425, 0.405, 0.390))
+        d = melt(d, ell(p, v(0.0, 0.735, 0.0), v(0.270, 0.260, 0.240)), 0.14)
+        for s in [-1.0f32, 1.0f32] {
+            d = melt(d, ell(p, v(0.265 * s, 0.215, 0.030), v(0.185, 0.225, 0.235)), 0.07)
+        }
+        // The far arm rests on the belly; the near one is a separate, acting part.
+        let elbow = v(-0.400, 0.520, 0.170)
+        let hand = v(-0.190, 0.480, 0.370)
+        d = melt(d, cone(p, v(-0.265, 0.705, 0.075), elbow, 0.098, 0.090), 0.05)
+        d = melt(d, cone(p, elbow, hand, 0.090, 0.072), 0.02)
+        for i in 0..3 {
+            let y = 0.445 + 0.035 * i.to_f32()
+            d = melt(d, cone(p, v(-0.190, y, 0.385), v(-0.118, y - 0.012, 0.402), 0.028, 0.022), 0.012)
+        }
+        let bare = 1.0 - 0.72 * belly(p)
+        d - 0.021 * bare * warts(p, 7.5, 21u32) - 0.007 * bare * warts(p, 18.0, 22u32)
+    }
+}
+priv fn belly(p: bloodshot.V3) -> f32 {
+    let q = v(p.x / 0.330, (p.y - 0.42) / 0.47, 0.0).length()
+    soft(0.10, 0.20, p.z) * (1.0 - soft(0.88, 1.04, q)) * (1.0 - soft(0.0, 0.03, ell(p, v(-0.27, 0.50, 0.30), v(0.17, 0.12, 0.12)) * -1.0)) * soft(0.0, 0.012, ell(p, v(-0.175, 0.475, 0.395), v(0.095, 0.080, 0.055)))
+}
+priv fn body_tint(p: bloodshot.V3) -> bloodshot.V3 {
+    let w = warts(p, 7.5, 21u32)
+    let n = bloodshot.Noise { seed: 6u32 }
+    let m = n.perlin3(p.x * 5.0, p.y * 5.0, p.z * 5.0).value
+    let c = blend(srgb(42u8, 126u8, 113u8), srgb(108u8, 190u8, 165u8), ui.clamp01(0.30 + 0.55 * w + 0.5 * m))
+    c = blend(c, blend(srgb(226u8, 204u8, 146u8), srgb(192u8, 164u8, 110u8), ui.clamp01(w + 0.4 * m)), belly(p))
+    c
+}
+
+/// Shin, one unit long down -Y from the hip; stretched to the ankle by the track.
+@derive(Copy)
+priv struct Shin { fine: bool }
+impl bloodshot.SdfField for Shin {
+    fn dist(f: Shin, p: bloodshot.V3) -> f32 { cone(p, v(0.0, 0.0, 0.0), v(0.0, -0.30, 0.0), 0.135, 0.092) - 0.015 * warts(p, 9.0, 51u32) }
+}
+/// A broad three-toed foot, sole at y = 0, ankle over the origin.
+@derive(Copy)
+priv struct Foot { fine: bool }
+impl bloodshot.SdfField for Foot {
+    fn dist(f: Foot, p: bloodshot.V3) -> f32 {
+        let d = ell(p, v(0.0, 0.070, 0.050), v(0.118, 0.085, 0.160))
+        d = melt(d, cone(p, v(0.0, 0.080, 0.0), v(0.0, 0.140, -0.005), 0.095, 0.092), 0.05)
+        for i in 0..3 {
+            let a = -0.52 + 0.52 * i.to_f32()
+            d = melt(d, cone(p, v(0.060 * std.f32.sin(a), 0.052, 0.120), v(0.255 * std.f32.sin(a), 0.044, 0.085 + 0.190 * std.f32.cos(a)), 0.052, 0.042), 0.022)
+        }
+        d = d - 0.010 * warts(p, 10.0, 52u32)
+        bloodshot.sdf_smax_quad(d, -p.y, 0.012)
+    }
+}
+priv fn foot_tint(p: bloodshot.V3) -> bloodshot.V3 {
+    let c = limb_tint(p, 52u32)
+    // Blunt cream toenails.
+    let claw = 0.0f32
+    for i in 0..3 {
+        let a = -0.52 + 0.52 * i.to_f32()
+        let q = p.sub(v(0.268 * std.f32.sin(a), 0.058, 0.090 + 0.222 * std.f32.cos(a))).length()
+        claw = high(claw, 1.0 - soft(0.026, 0.031, q))
+    }
+    blend(c, srgb(214u8, 196u8, 150u8), claw)
+}
+
+/// The acting arm hangs along +Z from the shoulder.
+@derive(Copy)
+priv struct Arm { fine: bool }
+impl bloodshot.SdfField for Arm {
+    fn dist(f: Arm, p: bloodshot.V3) -> f32 {
+        let wrist = v(0.0, -0.015, 0.330)
+        let d = cone(p, v(0.0, 0.0, 0.0), v(0.020, -0.035, 0.170), 0.100, 0.088)
+        d = melt(d, cone(p, v(0.020, -0.035, 0.170), wrist, 0.088, 0.066), 0.03)
+        for i in 0..3 {
+            let x = -0.042 + 0.042 * i.to_f32()
+            d = melt(d, cone(p, v(x, -0.015, 0.365), v(1.5 * x, 0.005, 0.445), 0.030, 0.023), 0.014)
+        }
+        d - 0.017 * warts(p, 9.0, 31u32)
+    }
+}
+priv fn tail_knot(i: u64) -> bloodshot.V3 {
+    let k = [v(0.0, 0.0, 0.0), v(0.13, -0.035, -0.20), v(0.37, -0.060, -0.31), v(0.62, 0.030, -0.29), v(0.74, 0.200, -0.22), v(0.77, 0.390, -0.17)]
+    k[i]
+}
+@derive(Copy)
+priv struct Tail { fine: bool }
+impl bloodshot.SdfField for Tail {
+    fn dist(f: Tail, p: bloodshot.V3) -> f32 {
+        let r = [0.170f32, 0.135f32, 0.108f32, 0.085f32, 0.064f32, 0.045f32]
+        let d = 10.0f32
+        for i in 0..5 { d = melt(d, cone(p, tail_knot(i), tail_knot(i + 1), r[i], r[i + 1]), 0.045) }
+        d - 0.015 * warts(p, 9.0, 41u32)
+    }
+}
+priv fn limb_tint(p: bloodshot.V3, seed: u32) -> bloodshot.V3 {
+    let w = warts(p, 9.0, seed)
+    let n = bloodshot.Noise { seed: 7u32 }
+    let m = n.perlin3(p.x * 6.0, p.y * 6.0, p.z * 6.0).value
+    blend(srgb(43u8, 128u8, 115u8), srgb(110u8, 192u8, 168u8), ui.clamp01(0.30 + 0.55 * w + 0.5 * m))
+}
+
+priv fn Skin.lock(mut s: Skin, root: bloodshot.V3, dir: bloodshot.V3, bend: bloodshot.V3, len: f32, w: f32, tint: bloodshot.V3) {
+    let d = dir.unit()
+    let knots = Vec.with_capacity<bloodshot.Sweep3D>(4)
+    for i in 0..4 {
+        let t = i.to_f32() / 3.0
+        let p = root.add(d.mul(len * t)).add(bend.mul(len * t * t))
+        let r = w * (1.0 - 0.93 * t * t)
+        knots.push(bloodshot.section3d(p, r, 0.55 * r))
+    }
+    s.mesh.sweep(knots.view_of(), v(0.3, 0.9, 0.2).cross(d).unit(), 6, 3)
+    s.dye(tint.mul(0.60), tint)
+}
+
+/// A neck ruff of chunky clumps, thickest over the chest.
+priv fn ruff() -> Skin {
+    let s = Skin {}
+    for i in 0..620 {
+        let k = i * 13
+        let a = std.f32.TAU * rand(k)
+        let row = rand(k + 1)
+        let out = v(std.f32.sin(a), 0.0, std.f32.cos(a))
+        let root = v(0.215 * out.x, 0.930 - 0.105 * row, 0.200 * out.z + 0.010)
+        let dir = out.mul(0.95 + 0.5 * rand(k + 2)).add(v(0.60 * signed(k + 3), 0.10 - 0.80 * row + 0.35 * signed(k + 10), 0.60 * signed(k + 4)))
+        let len = (0.085 + 0.090 * rand(k + 5)) * (1.0 + 0.30 * soft(0.3, 1.0, out.z))
+        let c = blend(srgb(206u8, 98u8, 22u8), srgb(252u8, 168u8, 58u8), rand(k + 6))
+        s.lock(root, dir, v(0.10 * signed(k + 7), -0.55, 0.10 * signed(k + 8)), len, 0.0130 + 0.010 * rand(k + 9), c)
+    }
+    s
+}
+priv fn tail_tuft() -> Skin {
+    let s = Skin {}
+    let tip = tail_knot(5)
+    for i in 0..230 {
+        let k = 90000 + i * 13
+        let a = std.f32.TAU * rand(k)
+        let r = std.f32.sqrt(rand(k + 1))
+        let dir = v(0.75 * r * std.f32.cos(a) + 0.20, 0.95, 0.75 * r * std.f32.sin(a))
+        let c = blend(srgb(206u8, 98u8, 22u8), srgb(252u8, 168u8, 58u8), rand(k + 6))
+        s.lock(tip.add(v(0.030 * r * std.f32.cos(a), -0.060 + 0.05 * rand(k + 2), 0.030 * r * std.f32.sin(a))), dir,
+               v(0.30 + 0.3 * signed(k + 3), -0.30, 0.25 * signed(k + 4)), 0.17 + 0.13 * rand(k + 5), 0.011, c)
+    }
+    s
+}
+priv fn crown() -> Skin {
+    let s = Skin {}
+    for i in 0..16 {
+        let k = 70000 + i * 13
+        let a = std.f32.TAU * rand(k)
+        let c = blend(srgb(38u8, 116u8, 104u8), srgb(96u8, 178u8, 150u8), rand(k + 6))
+        s.lock(v(0.028 * std.f32.cos(a), 0.625, 0.028 * std.f32.sin(a) - 0.01), v(0.55 * std.f32.cos(a), 1.0, 0.55 * std.f32.sin(a)),
+               v(0.25 * signed(k + 3), -0.1, -0.3), 0.065 + 0.055 * rand(k + 5), 0.0105, c)
+    }
+    s
+}
+
+/// Concentric painted bands around +Z keep the pupil and iris edges crisp.
+priv fn eyeball() -> Skin {
+    let s = Skin {}
+    let edge = [0.0f32, 0.235f32, 0.250f32, 0.470f32, 0.520f32, 0.560f32, 3.14159f32]
+    let ink = [srgb(9u8, 7u8, 6u8), srgb(9u8, 7u8, 6u8), srgb(150u8, 76u8, 10u8), srgb(238u8, 164u8, 40u8), srgb(92u8, 46u8, 10u8), srgb(240u8, 230u8, 200u8), srgb(226u8, 206u8, 168u8)]
+    let sides = 64u64
+    for band in 0..6 {
+        let steps = if band == 5 { 24u64 } else { 4u64 }
+        let base = s.mesh.positions.len()
+        for i in 0..steps + 1 {
+            let t = i.to_f32() / steps.to_f32()
+            let a = lerp(edge[band], edge[band + 1], t)
+            for j in 0..sides {
+                let b = std.f32.TAU * j.to_f32() / sides.to_f32()
+                let n = v(std.f32.sin(a) * std.f32.cos(b), std.f32.sin(a) * std.f32.sin(b), std.f32.cos(a))
+                s.mesh.vertex(n.mul(EYE_R), n, j.to_f32() / sides.to_f32(), t)
+                let c = blend(ink[band], ink[band + 1], t)
+                let fleck = if band == 2 { 0.78 + 0.22 * std.f32.sin(b * 23.0 + 2.0 * std.f32.sin(b * 7.0)) } else { 1.0f32 }
+                s.paint.push(bloodshot.Paint3D { tint: c.mul(fleck), source: n })
+            }
+        }
+        for i in 0..steps {
+            for j in 0..sides {
+                let a = base + i * sides + j
+                let b = base + i * sides + (j + 1) % sides
+                if band > 0 || i > 0 { s.mesh.triangle(a, a + sides, b) }
+                s.mesh.triangle(b, a + sides, b + sides)
+            }
+        }
+    }
+    s
+}
+/// Upper lid: a thick dome over +Y. Tip it about X to open or shut.
+priv fn lid() -> bloodshot.Mesh3D {
+    let path = Vec.with_capacity<bloodshot.Profile3D>(40)
+    for i in 0..17 {
+        let a = 0.5 * std.f32.PI * i.to_f32() / 16.0
+        path.push(bloodshot.profile3d((EYE_R + 0.004) * std.f32.sin(a), (EYE_R + 0.004) * std.f32.cos(a)))
+    }
+    for i in 0..17 {
+        let a = 0.5 * std.f32.PI * (16 - i).to_f32() / 16.0
+        path.push(bloodshot.profile3d((EYE_R + 0.017) * std.f32.sin(a), (EYE_R + 0.017) * std.f32.cos(a)))
+    }
+    bloodshot.Mesh3D.lathe(path.view_of(), 48)
+}
+priv fn teeth() -> bloodshot.Mesh3D {
+    let m = bloodshot.Mesh3D {}
+    let at = [-0.205f32, -0.095f32, 0.050f32, 0.165f32, 0.225f32, -0.150f32, 0.105f32]
+    let tall = [0.050f32, 0.062f32, 0.046f32, 0.066f32, 0.040f32, 0.040f32, 0.044f32]
+    for i in 0..7 {
+        let up: f32 = if i < 5 { 1.0 } else { -1.0 }
+        let x = at[i]
+        let y = mouth_y(x) - 0.024 * up
+        let z = bloodshot.sdf_project(Head { fine: false }, v(x, y, 0.0), v(0.0, 0.0, 1.0), bloodshot.SdfProjectOptions { low: 0.05, high: 0.60 })
+        let h = tall[i]
+        let one = bloodshot.Mesh3D.lathe([
+            bloodshot.profile3d(0.0, -0.015), bloodshot.profile3d(0.020, -0.012), bloodshot.profile3d(0.021, 0.0)
+            bloodshot.profile3d(0.017, 0.45 * h), bloodshot.profile3d(0.009, 0.82 * h), bloodshot.profile3d(0.0, h)
+        ], 16)
+        let lean = rot_z(0.20 * signed(i + 400)).compose(rot_x(if i < 5 { 0.10 } else { std.f32.PI - 0.10 }))
+        bloodshot.mesh_transform(mut one, put(v(x, y, z - 0.010), lean))
+        bloodshot.mesh_append(mut m, one)
+    }
+    m
+}
+
+priv fn lip_at(x: f32) -> bloodshot.V3 {
+    v(x, mouth_y(x) - 0.012, bloodshot.sdf_project(Head { fine: false }, v(x, mouth_y(x) - 0.035, 0.0), v(0.0, 0.0, 1.0), bloodshot.SdfProjectOptions { low: 0.05, high: 0.60 }) - 0.004)
+}
+/// One strand of drool, hanging along -Y from the lip, one unit long before scaling.
+priv fn drool() -> bloodshot.Mesh3D {
+    bloodshot.Mesh3D.lathe([
+        bloodshot.profile3d(0.0, -1.0), bloodshot.profile3d(0.011, -0.985), bloodshot.profile3d(0.017, -0.94), bloodshot.profile3d(0.014, -0.88)
+        bloodshot.profile3d(0.008, -0.78), bloodshot.profile3d(0.0065, -0.45), bloodshot.profile3d(0.010, -0.12), bloodshot.profile3d(0.022, 0.0), bloodshot.profile3d(0.0, 0.03)
+    ], 20)
+}
+
+// ---------------------------------------------------------------- swamp
+
+/// Distance in plan from the strip everybody plays on.
+priv fn trail(x: f32, z: f32) -> f32 {
+    let u = ui.clamp01((x + 0.60) / 2.05)
+    v(x + 0.60 - 2.05 * u, z + 0.10, 0.0).length()
+}
+/// Trodden earth, dead flat, because every foot is planted on y = 0.
+priv fn trodden(x: f32, z: f32) -> f32 { 1.0 - soft(0.46, 0.95, trail(x, z)) }
+priv fn height(x: f32, z: f32) -> f32 {
+    let n = bloodshot.Noise { seed: 91u32 }
+    let h = 0.10 * n.perlin2(x * 0.55, z * 0.55).value + 0.035 * n.perlin2(x * 2.1 + 7.0, z * 2.1).value + 0.010 * n.perlin2(x * 8.0, z * 8.0 + 3.0).value
+    let pond = v((x + 0.35) / 2.10, (z - 1.55) / 0.72, 0.0).length()
+    let stream = v((x - 0.55 - 0.45 * std.f32.sin(1.7 * z)) / 0.55, (z + 4.6) / 2.6, 0.0).length()
+    let bank = 0.35 * soft(1.9, 3.8, std.f32.abs(x)) * soft(1.5, -2.0, z)
+    let wild = h + bank - 0.26 * (1.0 - soft(0.55, 1.10, pond)) - 0.30 * (1.0 - soft(0.60, 1.10, stream))
+    lerp(wild, 0.0, trodden(x, z))
+}
+priv const WATER: f32 = -0.085
+
+priv fn ground() -> Skin {
+    let s = Skin {}
+    let n = 260u64
+    let noise = bloodshot.Noise { seed: 17u32 }
+    for j in 0..n + 1 {
+        for i in 0..n + 1 {
+            let x = -7.0 + 14.0 * i.to_f32() / n.to_f32()
+            let z = 3.2 - 13.2 * j.to_f32() / n.to_f32()
+            let y = height(x, z)
+            s.mesh.vertex(v(x, y, z), v(0.0, 1.0, 0.0), i.to_f32() / n.to_f32(), j.to_f32() / n.to_f32())
+            let a = noise.perlin2(x * 1.7, z * 1.7).value
+            let b = noise.perlin2(x * 9.0, z * 9.0).value
+            let moss = ui.clamp01(0.55 + 1.1 * a + 0.5 * b)
+            let c = blend(srgb(66u8, 52u8, 36u8), blend(srgb(74u8, 88u8, 34u8), srgb(116u8, 124u8, 48u8), ui.clamp01(0.5 + b)), moss)
+            c = blend(c, srgb(92u8, 74u8, 50u8).mul(0.85 + 0.3 * b), 0.55 * trodden(x, z))
+            s.paint.push(bloodshot.Paint3D { tint: c.mul(lerp(0.35, 1.0, soft(WATER - 0.01, WATER + 0.09, y))), source: v(x, y, z) })
+        }
+    }
+    for j in 0..n {
+        for i in 0..n {
+            let a = j * (n + 1) + i
+            let b = a + n + 1
+            s.mesh.triangle(a, a + 1, b + 1)
+            s.mesh.triangle(a, b + 1, b)
+        }
+    }
+    bloodshot.mesh_recompute_normals(mut s.mesh)
+    s
+}
+priv fn water() -> bloodshot.Mesh3D {
+    let m = bloodshot.Mesh3D {}
+    let n = 200u64
+    let noise = bloodshot.Noise { seed: 23u32 }
+    for j in 0..n + 1 {
+        for i in 0..n + 1 {
+            let x = -4.0 + 8.0 * i.to_f32() / n.to_f32()
+            let z = 3.2 - 12.0 * j.to_f32() / n.to_f32()
+            let g = noise.perlin2(x * 3.0, z * 5.0).gradient
+            let k = noise.perlin2(x * 9.0, z * 13.0).gradient
+            m.vertex(v(x, WATER, z), v(-0.014 * g.x - 0.006 * k.x, 1.0, -0.014 * g.y - 0.006 * k.y).unit(), 0.0, 0.0)
+        }
+    }
+    for j in 0..n {
+        for i in 0..n {
+            let a = j * (n + 1) + i
+            let b = a + n + 1
+            m.triangle(a, a + 1, b + 1)
+            m.triangle(a, b + 1, b)
+        }
+    }
+    m
+}
+
+priv fn Skin.blade(mut s: Skin, a: bloodshot.V3, dir: bloodshot.V3, side: bloodshot.V3, len: f32, w: f32, sag: f32, c: bloodshot.V3) {
+    let base = s.mesh.positions.len()
+    let nrm = side.cross(dir).unit()
+    let mid = a.add(dir.mul(0.45 * len)).add(v(0.0, -0.25 * sag * len, 0.0))
+    let tip = a.add(dir.mul(len)).add(v(0.0, -sag * len, 0.0))
+    s.mesh.vertex(a.sub(side.mul(0.35 * w)), nrm, 0.0, 0.0)
+    s.mesh.vertex(a.add(side.mul(0.35 * w)), nrm, 1.0, 0.0)
+    s.mesh.vertex(mid.sub(side.mul(0.5 * w)), nrm, 0.0, 0.5)
+    s.mesh.vertex(mid.add(side.mul(0.5 * w)), nrm, 1.0, 0.5)
+    s.mesh.vertex(tip, nrm, 0.5, 1.0)
+    s.mesh.triangle(base, base + 1, base + 3)
+    s.mesh.triangle(base, base + 3, base + 2)
+    s.mesh.triangle(base + 2, base + 3, base + 4)
+    s.dye(c.mul(0.55), c)
+}
+priv fn fern(seed: u64) -> Skin { fern_cut(seed, 0u32) }
+priv fn fern_cut(seed: u64, cut: u32) -> Skin {
+    let s = Skin {}
+    let fronds = 11u64
+    for f in 0..fronds {
+        let k = seed * 5000 + f * 211
+        if (cut >> f.to_u32()) & 1u32 == 1u32 { continue }
+        let a = std.f32.TAU * (f.to_f32() + 0.6 * rand(k)) / fronds.to_f32()
+        let out = v(std.f32.cos(a), 0.0, std.f32.sin(a))
+        let side = v(-out.z, 0.0, out.x)
+        let len = 0.85 + 0.45 * rand(k + 1)
+        let rise = 0.75 + 0.45 * rand(k + 2)
+        let n = 40u64
+        let last = v(0.0, 0.0, 0.0)
+        let green = blend(srgb(58u8, 96u8, 28u8), srgb(134u8, 164u8, 56u8), rand(k + 3))
+        let stem = Vec.with_capacity<bloodshot.Sweep3D>(9)
+        for i in 0..n + 1 {
+            let t = i.to_f32() / n.to_f32()
+            let p = out.mul(len * (0.25 * t + 0.72 * t * t)).add(v(0.0, len * rise * (1.45 * t - 1.05 * t * t), 0.0))
+            if i % 5 == 0 { stem.push(bloodshot.section3d(p, 0.009 * (1.05 - t), 0.009 * (1.05 - t))) }
+            if i > 4 {
+                let along = p.sub(last).unit()
+                let l = len * 0.30 * std.f32.pow(std.f32.sin(std.f32.PI * std.f32.pow(ui.clamp01(1.02 - t), 0.70)), 0.8) + 0.012
+                for q in [-1.0f32, 1.0f32] {
+                    let dir = side.mul(q * 0.88).add(along.mul(0.48)).unit()
+                    let c = green.mul(0.82 + 0.36 * rand(k + 10 + i * 2 + (if q > 0.0 { 1u64 } else { 0u64 })))
+                    s.blade(p, dir, along, l, 0.030 * len, 0.22, c)
+                }
+            }
+            last = p
+        }
+        s.mesh.sweep(stem.view_of(), side, 5, 3)
+        s.dye(green.mul(0.35), green.mul(0.8))
+    }
+    s
+}
+priv fn reeds(seed: u64) -> Skin {
+    let s = Skin {}
+    for i in 0..46 {
+        let k = seed * 7000 + i * 17
+        let a = std.f32.TAU * rand(k)
+        let r = 0.20 * std.f32.sqrt(rand(k + 1))
+        let lean = v(0.35 * signed(k + 2), 1.0, 0.35 * signed(k + 3)).unit()
+        let h = 0.22 + 0.42 * rand(k + 4)
+        let c = blend(srgb(52u8, 74u8, 24u8), srgb(132u8, 146u8, 58u8), rand(k + 5))
+        s.blade(v(r * std.f32.cos(a), -0.03, r * std.f32.sin(a)), lean, v(std.f32.cos(a * 3.0), 0.0, std.f32.sin(a * 3.0)), h, 0.013, 0.10, c)
+    }
+    s
+}
+priv fn bark(seed: u64) -> Skin {
+    let s = Skin {}
+    let lean = 0.35 * signed(seed)
+    s.mesh.trunk([
+        bloodshot.BranchKnot3D { center: v(0.0, -0.35, 0.0), radius: 0.62 }
+        bloodshot.BranchKnot3D { center: v(0.10 * lean, 0.9, 0.0), radius: 0.52 }
+        bloodshot.BranchKnot3D { center: v(0.5 * lean, 2.6, 0.05), radius: 0.46 }
+        bloodshot.BranchKnot3D { center: v(1.0 * lean, 5.2, 0.1), radius: 0.42 }
+    ], bloodshot.RootFlare3D { height: 1.7, spread: 0.95 }, [], seed, 160)
+    let n = bloodshot.Noise { seed: 61u32 }
+    for i in 0..s.mesh.positions.len() {
+        let p = s.mesh.positions[i]
+        let tone = ui.clamp01(s.mesh.uvs[i].u)
+        let c = blend(srgb(38u8, 29u8, 22u8), srgb(138u8, 108u8, 78u8), tone)
+        let moss = soft(0.05, 0.45, n.perlin3(p.x * 2.2, p.y * 1.3, p.z * 2.2).value + 0.35 - 0.16 * p.y)
+        s.paint.push(bloodshot.Paint3D { tint: blend(c, srgb(82u8, 98u8, 36u8), 0.75 * moss), source: p })
+    }
+    s
+}
+@derive(Copy)
+priv struct Stone { seed: u32 }
+impl bloodshot.SdfField for Stone {
+    fn dist(f: Stone, p: bloodshot.V3) -> f32 {
+        let n = bloodshot.Noise { seed: f.seed }
+        ell(p, v(0.0, 0.0, 0.0), v(0.80, 0.52, 0.66)) + 0.16 * n.perlin3(p.x * 1.9, p.y * 1.9, p.z * 1.9).value + 0.03 * n.perlin3(p.x * 8.0, p.y * 8.0, p.z * 8.0).value
+    }
+}
+priv fn vine(a: bloodshot.V3, b: bloodshot.V3, sag: f32, r: f32, seed: u64) -> bloodshot.Mesh3D {
+    let m = bloodshot.Mesh3D {}
+    let knots = Vec.with_capacity<bloodshot.Sweep3D>(10)
+    let hang = v(0.0, -1.0, 0.0)
+    for i in 0..10 {
+        let t = i.to_f32() / 9.0
+        let p = blend(a, b, t).add(v(0.0, -4.0 * sag * t * (1.0 - t) + 0.03 * signed(seed + i), 0.03 * signed(seed + i + 50)))
+        knots.push(bloodshot.section3d(p, r * (0.85 + 0.3 * rand(seed + i + 90)), r))
+    }
+    m.sweep(knots.view_of(), v(0.0, 0.0, 1.0), 10, 6)
+    for i in 0..70 {
+        let k = seed + 300 + i * 7
+        let t = rand(k)
+        let p = blend(a, b, t).add(v(0.0, -4.0 * sag * t * (1.0 - t), 0.0))
+        let l = 0.06 + 0.30 * rand(k + 1) * rand(k + 2)
+        let w = 0.004 + 0.004 * rand(k + 3)
+        m.sweep([
+            bloodshot.section3d(p, w, w), bloodshot.section3d(p.add(hang.mul(0.5 * l)).add(v(0.02 * signed(k + 4), 0.0, 0.0)), 1.6 * w, w)
+            bloodshot.section3d(p.add(hang.mul(l)), 0.2 * w, 0.2 * w)
+        ], v(1.0, 0.0, 0.0), 5, 3)
+    }
+    m
+}
+
+// ---------------------------------------------------------------- set
+
+@derive(Copy)
+priv struct Prop { mesh: bloodshot.MeshId, at: bloodshot.Transform3D, kind: u32 }
+@derive(Copy)
+priv struct Look { color: bloodshot.Map3D, rough: bloodshot.Map3D, normal: bloodshot.Map3D, eye: bloodshot.Map3D }
+
+priv struct Set {
+    hold: str, takes: Vec<bloodgrip.Take>
+    mia: Cast, mia_eyes: Cast, leo: Cast, leo_eyes: Cast, mia_look: Look, leo_look: Look
+    head: bloodshot.MeshId, body: bloodshot.MeshId, arm: bloodshot.MeshId, tail: bloodshot.MeshId
+    ruff: bloodshot.MeshId, tuft: bloodshot.MeshId, crown: bloodshot.MeshId, eye: bloodshot.MeshId, lid: bloodshot.MeshId, teeth: bloodshot.MeshId
+    ear_l: Cast, ear_r: Cast, ear_map: bloodshot.Map3D, shin: bloodshot.MeshId, foot: bloodshot.MeshId, tongue: Cast, moves: Track, drool: bloodshot.MeshId, lips: [bloodshot.V3; 2], white: bloodshot.Map3D
+    water: bloodshot.MeshId, sky: bloodshot.MeshId, plate: bloodshot.Map3D, card: bloodshot.MeshId
+    props: Vec<Prop>
+}
+priv const LENGTH_MS: u64 = 32000
+
+priv fn finish(kind: u32, white: bloodshot.Map3D) -> bloodshot.Material3D {
+    if kind == 0u32 { return bloodshot.Material3D { albedo: v(1.0, 1.0, 1.0), roughness: 0.88 } }
+    if kind == 1u32 { return bloodshot.Material3D { albedo: v(1.0, 1.0, 1.0), roughness: 0.75, specular_weight: 0.4, diffuse_transmission: 0.42 } }
+    if kind == 2u32 { return bloodshot.Material3D { albedo: v(0.105, 0.098, 0.080), roughness: 0.62 } }
+    if kind == 3u32 { return bloodshot.Material3D { albedo: v(0.05, 0.30, 0.62), roughness: 0.42, emission: v(0.010, 0.085, 0.20), emissive_map: white, clearcoat: 0.3 } }
+    if kind == 4u32 { return bloodshot.Material3D { albedo: v(0.030, 0.034, 0.016), roughness: 0.9 } }
+    bloodshot.Material3D { albedo: v(0.115, 0.200, 0.040), roughness: 0.42, clearcoat: 0.2 }
+}
+/// Roughness lives in R of the packed map, skin coverage for the diffusion in G.
+priv fn body(l: Look) -> bloodshot.Material3D {
+    bloodshot.Material3D { albedo: v(1.0, 1.0, 1.0), roughness: 1.0, albedo_map: l.color, roughness_map: l.rough, normal_map: l.normal, subsurface: 0.0018, specular_weight: 0.8 }
+}
+priv fn wet(l: Look) -> bloodshot.Material3D {
+    bloodshot.Material3D { albedo: v(1.0, 1.0, 1.0), roughness: 0.5, specular_weight: 0.3, albedo_map: l.eye, clearcoat: 0.55, coat_roughness: 0.09 }
+}
+
+// Track parts.
+priv const P_BODY: u64 = 0
+priv const P_HEAD: u64 = 1
+priv const P_ARM: u64 = 2
+priv const P_TAIL: u64 = 3
+priv const P_EYE: u64 = 4
+priv const P_LID: u64 = 6
+priv const P_DROOL: u64 = 8
+priv const P_SHIN: u64 = 10
+priv const P_FOOT: u64 = 12
+priv const P_CAMERA: u64 = 14
+priv const P_CUE: u64 = 15
+
+/// Row 0 eye and focus distance, row 1 aim and focal length.
+priv fn Set.view(r: Set, t_ns: u64) -> bloodshot.Camera3D {
+    if r.hold == "own" { return camera(r.moves, t_ns) }
+    let t = bloodshot.secs(t_ns)
+    for k in r.takes { if t.to_f64() < k.to_s - 0.001 || k.to_s > 24.9 { return k.camera(t, 16.0 / 9.0) } }
+    camera(r.moves, t_ns)
+}
+priv fn camera(r: Track, t_ns: u64) -> bloodshot.Camera3D {
+    let e = r.row(P_CAMERA, 0, t_ns)
+    let a = r.row(P_CAMERA, 1, t_ns)
+    let s = r.row(P_CAMERA, 2, t_ns)
+    bloodshot.Camera3D.photograph(v(e[0], e[1], e[2]), v(a[0], a[1], a[2]), e[3], 0.24, a[3], 0.0).f_stop(0.24, s[0])
+}
+
+priv fn draw_jetplane(r: Set, t_ns: u64, mut s: bloodshot.Scene3D) {
+    let u_ns = t_ns + POSE_NS
+    let k = r.moves
+    let hide = bloodshot.Material3D { albedo: v(1.0, 1.0, 1.0), roughness: 0.58, clearcoat: 0.12, coat_roughness: 0.35 }
+    let hair = bloodshot.Material3D { albedo: v(1.0, 1.0, 1.0), roughness: 0.70 }
+    s.moving_instance(r.body, k.at(P_BODY, t_ns), k.at(P_BODY, u_ns), hide)
+    s.moving_instance(r.ruff, k.at(P_BODY, t_ns), k.at(P_BODY, u_ns), hair)
+    s.moving_instance(r.arm, k.at(P_ARM, t_ns), k.at(P_ARM, u_ns), hide)
+    s.moving_instance(r.tail, k.at(P_TAIL, t_ns), k.at(P_TAIL, u_ns), hide)
+    s.moving_instance(r.tuft, k.at(P_TAIL, t_ns), k.at(P_TAIL, u_ns), hair)
+    s.moving_instance(r.head, k.at(P_HEAD, t_ns), k.at(P_HEAD, u_ns), hide)
+    s.moving_instance(r.crown, k.at(P_HEAD, t_ns), k.at(P_HEAD, u_ns), hair)
+    s.moving_instance(r.teeth, k.at(P_HEAD, t_ns), k.at(P_HEAD, u_ns), bloodshot.Material3D { albedo: srgb(232u8, 216u8, 172u8), roughness: 0.40, clearcoat: 0.2 })
+    let wet = bloodshot.Material3D { albedo: v(1.0, 1.0, 1.0), roughness: 0.35, clearcoat: 1.0, coat_roughness: 0.075 }
+    for i in 0..2 {
+        s.moving_instance(r.eye, k.at(P_EYE + i, t_ns), k.at(P_EYE + i, u_ns), wet)
+        s.moving_instance(r.lid, k.at(P_LID + i, t_ns), k.at(P_LID + i, u_ns), bloodshot.Material3D { albedo: srgb(70u8, 124u8, 122u8), roughness: 0.55, clearcoat: 0.1, coat_roughness: 0.3 })
+        s.moving_instance(r.shin, k.at(P_SHIN + i, t_ns), k.at(P_SHIN + i, u_ns), hide)
+        s.moving_instance(r.foot, k.at(P_FOOT + i, t_ns), k.at(P_FOOT + i, u_ns), hide)
+        s.moving_instance(r.drool, k.at(P_DROOL + i, t_ns), k.at(P_DROOL + i, u_ns), bloodshot.Material3D { albedo: v(0.62, 0.74, 0.76), roughness: 0.2, clearcoat: 1.0, coat_roughness: 0.08 })
+    }
+    let flap = bloodshot.Material3D { albedo: v(1.0, 1.0, 1.0), roughness: 0.8, specular_weight: 0.3, albedo_map: r.ear_map }
+    r.ear_l.play(mut s, t_ns, k.at(P_HEAD, t_ns), k.at(P_HEAD, u_ns), flap)
+    r.ear_r.play(mut s, t_ns, k.at(P_HEAD, t_ns), k.at(P_HEAD, u_ns), flap)
+    r.tongue.play(mut s, t_ns, k.at(P_HEAD, t_ns), k.at(P_HEAD, u_ns), bloodshot.Material3D { albedo: srgb(222u8, 112u8, 122u8), roughness: 0.38, clearcoat: 0.35, coat_roughness: 0.2 })
+}
+priv fn draw_world(r: Set, t_ns: u64, mut s: bloodshot.Scene3D) {
+    let here = bloodshot.Transform3D {}
+    let cue = r.moves.row(P_CUE, 0, t_ns)
+    if cue[0] > 0.5 { draw_jetplane(r, t_ns, mut s) }
+    if cue[1] > 0.5 {
+        r.mia.play(mut s, t_ns, here, here, body(r.mia_look))
+        r.mia_eyes.play(mut s, t_ns, here, here, wet(r.mia_look))
+    }
+    if cue[2] > 0.5 {
+        r.leo.play(mut s, t_ns, here, here, body(r.leo_look))
+        r.leo_eyes.play(mut s, t_ns, here, here, wet(r.leo_look))
+    }
+    for q in r.props { s.instance(q.mesh, q.at, finish(q.kind, r.white)) }
+    s.instance(r.water, here, bloodshot.Material3D { albedo: v(0.012, 0.017, 0.012), roughness: 0.075, base_ior: 1.40 })
+    s.instance(r.sky, here, bloodshot.Material3D {
+        albedo: v(0.0, 0.0, 0.0), base_ior: 1.0, emission: v(1.35, 1.35, 1.35), emissive_map: r.plate
+    })
+    // Hazy sun behind the trees and a broad sky bounce for the faces.
+    let up = v(0.0, 1.0, 0.0)
+    s.directional(r.card, v(-0.55, -0.62, 0.62), 3.0, v(5.2, 4.0, 2.3))
+    s.area_light(r.card, v(-1.7, 2.9, 4.3), v(0.0, 0.7, -0.2), up, 2.4, 1.8, v(150.0, 134.0, 104.0))
+}
+
+impl bloodshot.Painter for Set {
+    fn draw(r: Set, sample: bloodshot.Sample, mut stage: bloodshot.Stage, mut v0: ui.View<bloodshot.PreviewMsg>) {
+        v0.stack("swamp", ui.Box { w: ui.Sizing.Fill, h: ui.Sizing.Fill }) { mut _v =>
+            stage.scene3d.begin_shutter(r.view(sample.t_ns), r.view(sample.t_ns + POSE_NS), bloodshot.Trace3D {
+                spp: 48u32, bounces: 4u32, denoise_passes: 0u32, coverage_filter: 0.6, firefly_limit: 6.0
+                environment: v(0.115, 0.135, 0.105), zenith: v(0.36, 0.35, 0.24), exposure: 1.22
+                air: bloodshot.Air3D { sigma_s: 0.011, g: 0.35, distance: 16.0, steps: 16u32 }
+            })
+            draw_world(r, sample.t_ns, mut stage.scene3d)
+            stage.set_cinema_grade(bloodshot.gpu.CinemaGrade {
+                log_contrast: 1.42, bloom_threshold: 1.30, bloom_intensity: 0.16, star_intensity: 0.0
+                bloom_radius_px: 20.0, vignette: 0.22, grain: 0.0, grain_seed: 8u32
+            })
+        }
+    }
+}
+
+priv fn paint_mesh(mut g: bloodshot.Geometry3D, move s: Skin) -> bloodshot.MeshId fails { bloodshot.Error } {
+    let paint = s.paint.clone()
+    g.painted_mesh(s.mesh.clone(), paint.view_of())?
+}
+priv fn carve<F: bloodshot.SdfField + std.Copy>(field: F, grid: bloodshot.SdfGrid) -> Skin needs { std.tasks.Tasks } fails { bloodshot.Error } {
+    let out = bloodshot.sdf_mesh_field_par(field, grid, 8u32)?
+    Skin { mesh: out.mesh.clone(), paint: [] }
+}
+priv const CELL: f32 = 0.0085
+priv const PART_HEAD: u32 = 0u32
+priv const PART_BODY: u32 = 1u32
+priv fn tint_all(mut s: Skin, part: u32, seed: u32) {
+    for p in s.mesh.positions {
+        let c = if part == PART_HEAD { head_tint(p) } else if part == PART_BODY { body_tint(p) } else { limb_tint(p, seed) }
+        s.paint.push(bloodshot.Paint3D { tint: c, source: p })
+    }
+}
+priv fn seat(x: f32, z: f32, turn: f32, size: f32) -> bloodshot.Transform3D {
+    put(v(x, height(x, z) - 0.02, z), rot_y(turn)).scaled(size, size, size)
+}
+
+priv fn build(mut g: bloodshot.Geometry3D, hold: str, move takes: Vec<bloodgrip.Take>) -> Set needs { std.tasks.Tasks, std.sys.Fs } fails { bloodshot.Error } {
+    let head = carve(Head { fine: true }, cube(v(-0.45, -0.10, -0.40), v(0.45, 0.72, 0.56), CELL))?
+    tint_all(mut head, PART_HEAD, 0u32)
+    let body = carve(Body { fine: true }, cube(v(-0.64, -0.06, -0.44), v(0.64, 1.06, 0.62), CELL))?
+    tint_all(mut body, PART_BODY, 0u32)
+    let arm = carve(Arm { fine: true }, cube(v(-0.18, -0.20, -0.16), v(0.18, 0.16, 0.52), CELL))?
+    tint_all(mut arm, 2u32, 31u32)
+    let tail = carve(Tail { fine: true }, cube(v(-0.24, -0.26, -0.50), v(0.92, 0.50, 0.22), CELL))?
+    tint_all(mut tail, 2u32, 41u32)
+    let shin = carve(Shin { fine: true }, cube(v(-0.18, -0.44, -0.18), v(0.18, 0.18, 0.18), CELL))?
+    tint_all(mut shin, 2u32, 51u32)
+    let foot = carve(Foot { fine: true }, cube(v(-0.26, -0.03, -0.18), v(0.26, 0.28, 0.40), CELL))?
+    for p in foot.mesh.positions { foot.paint.push(bloodshot.Paint3D { tint: foot_tint(p), source: p }) }
+    // The turnaround carries the tail on his right.
+    let flip = bloodshot.Transform3D { x: v(-1.0, 0.0, 0.0) }
+    bloodshot.mesh_transform(mut tail.mesh, flip)
+    let tuft = tail_tuft()
+    bloodshot.mesh_transform(mut tuft.mesh, flip)
+    let lips = [lip_at(-0.175), lip_at(0.085)]
+    let white = g.image(1u32, 1u32, [255u8, 255u8, 255u8, 255u8])?
+    let props: Vec<Prop> = []
+    let here = bloodshot.Transform3D {}
+    props.push(Prop { mesh: paint_mesh(mut g, ground())?, at: here, kind: 0u32 })
+    let trunk_a = paint_mesh(mut g, bark(3))?
+    let trunk_b = paint_mesh(mut g, bark(8))?
+    props.push(Prop { mesh: trunk_a, at: seat(-3.45, -3.7, 0.4, 1.0), kind: 0u32 })
+    props.push(Prop { mesh: trunk_b, at: seat(2.75, -3.0, 2.1, 1.08), kind: 0u32 })
+    props.push(Prop { mesh: trunk_a, at: seat(-4.0, -6.4, 3.0, 1.1), kind: 0u32 })
+    props.push(Prop { mesh: trunk_b, at: seat(4.1, -7.0, 0.7, 1.1), kind: 0u32 })
+    let ferns = [paint_mesh(mut g, fern(1))?, paint_mesh(mut g, fern(2))?, paint_mesh(mut g, fern(3))?]
+    // Jetplane's hide: a clump he pushes out of.
+    // Fronds that his path would touch are left out: see s26b_fern.py.
+    props.push(Prop { mesh: paint_mesh(mut g, fern_cut(2, 1984u32))?, at: seat(1.66, 0.48, 0.90, 0.80), kind: 1u32 })
+    props.push(Prop { mesh: paint_mesh(mut g, fern_cut(3, 1055u32))?, at: seat(1.90, 0.12, 3.00, 0.50), kind: 1u32 })
+    props.push(Prop { mesh: paint_mesh(mut g, fern_cut(1, 127u32))?, at: seat(2.28, -0.42, 5.10, 0.60), kind: 1u32 })
+    props.push(Prop { mesh: paint_mesh(mut g, fern_cut(2, 124u32))?, at: seat(1.80, -1.02, 7.20, 0.62), kind: 1u32 })
+    props.push(Prop { mesh: paint_mesh(mut g, fern_cut(3, 992u32))?, at: seat(1.12, -0.78, 9.30, 0.46), kind: 1u32 })
+    props.push(Prop { mesh: paint_mesh(mut g, fern_cut(1, 64u32))?, at: seat(2.10, 0.35, 11.40, 0.55), kind: 1u32 })
+    props.push(Prop { mesh: paint_mesh(mut g, fern_cut(1, 3u32))?, at: seat(2.05, -1.55, 5.10, 1.05), kind: 1u32 })
+    props.push(Prop { mesh: paint_mesh(mut g, fern_cut(3, 768u32))?, at: seat(2.85, -0.50, 8.50, 1.15), kind: 1u32 })
+    let spots = [
+        v(-2.55, -0.55, 0.75), v(-0.95, -3.30, 0.95), v(-0.35, -2.7, 0.80), v(2.05, -1.55, 1.05), v(1.45, -2.90, 0.95)
+        v(2.85, -0.50, 1.15), v(-1.95, -4.80, 1.00), v(1.75, -5.10, 1.00), v(-2.6, 1.0, 0.62), v(2.75, 1.25, 0.62), v(3.10, -4.6, 1.1), v(-3.2, -4.4, 1.1)
+    ]
+    for i in 0..spots.len() { if i != 3 && i != 5 { props.push(Prop { mesh: ferns[i % 3], at: seat(spots[i].x, spots[i].y, 1.7 * i.to_f32(), spots[i].z), kind: 1u32 }) } }
+    let grass = [paint_mesh(mut g, reeds(1))?, paint_mesh(mut g, reeds(2))?]
+    for i in 0..64 {
+        let kk = 600 + i * 11
+        let x = 3.3 * signed(kk)
+        let z = 1.9 - 7.0 * rand(kk + 1)
+        let y = height(x, z)
+        let clear = trail(x, z) > 0.55 && v(x - 1.65, z + 0.30, 0.0).length() > 0.85 && (z < -0.3 || std.f32.abs(x - 0.3) > 1.9)
+        if y > WATER - 0.03 && clear { props.push(Prop { mesh: grass[i % 2], at: seat(x, z, 6.0 * rand(kk + 2), 0.55 + 0.6 * rand(kk + 3)), kind: 1u32 }) }
+    }
+    let rocks = [
+        carve(Stone { seed: 4u32 }, cube(v(-1.1, -0.9, -1.0), v(1.1, 0.9, 1.0), 0.028))?, carve(Stone { seed: 9u32 }, cube(v(-1.1, -0.9, -1.0), v(1.1, 0.9, 1.0), 0.028))?
+    ]
+    let rock = [g.add(rocks[0].mesh.clone()), g.add(rocks[1].mesh.clone())]
+    let beds = [v(-1.80, 0.75, 0.26), v(-1.50, 0.90, 0.13), v(2.35, -1.05, 0.55), v(1.62, 0.75, 0.15), v(0.35, -2.4, 0.24), v(0.90, -2.7, 0.15), v(1.15, 0.85, 0.05), v(-1.30, 0.55, 0.06)]
+    for i in 0..beds.len() { props.push(Prop { mesh: rock[i % 2], at: seat(beds[i].x, beds[i].y, 2.3 * i.to_f32(), beds[i].z), kind: 2u32 }) }
+
+    // The plate's glowing mushrooms.
+    let cap = g.add(bloodshot.Mesh3D.lathe([
+        bloodshot.profile3d(0.0, 0.196), bloodshot.profile3d(0.040, 0.190), bloodshot.profile3d(0.072, 0.176), bloodshot.profile3d(0.088, 0.172), bloodshot.profile3d(0.096, 0.180), bloodshot.profile3d(0.097, 0.193)
+        bloodshot.profile3d(0.092, 0.214), bloodshot.profile3d(0.080, 0.238), bloodshot.profile3d(0.062, 0.258), bloodshot.profile3d(0.040, 0.272), bloodshot.profile3d(0.018, 0.279), bloodshot.profile3d(0.0, 0.281)
+    ], 36))
+    let stalk = g.add(bloodshot.Mesh3D.lathe([bloodshot.profile3d(0.0, -0.05), bloodshot.profile3d(0.016, -0.05), bloodshot.profile3d(0.010, 0.10), bloodshot.profile3d(0.012, 0.217), bloodshot.profile3d(0.0, 0.217)], 12))
+    for i in 0..26 {
+        let kk = 1500 + i * 9
+        let left = i % 2 == 0
+        let x = (if left { -1.35f32 } else { 1.65f32 }) + 0.62 * signed(kk)
+        let z = -2.1 + 0.7 * signed(kk + 1)
+        if trail(x, z) < 0.42 { continue }
+        let m = seat(x, z, 0.0, 0.55 + 0.95 * rand(kk + 2))
+        props.push(Prop { mesh: cap, at: m, kind: 3u32 })
+        props.push(Prop { mesh: stalk, at: m, kind: 2u32 })
+    }
+    let pad = g.add(bloodshot.Mesh3D.lathe([bloodshot.profile3d(0.0, 0.0), bloodshot.profile3d(0.94, 0.0), bloodshot.profile3d(1.0, 0.05), bloodshot.profile3d(0.93, 0.035), bloodshot.profile3d(0.0, 0.03)], 40))
+    let pads = [v(-1.30, 1.25, 0.15), v(-0.95, 1.52, 0.11), v(-0.10, 1.75, 0.13), v(-1.55, 1.75, 0.10), v(0.55, 1.62, 0.10), v(-0.2, -4.2, 0.22), v(0.35, -4.9, 0.25)]
+    for q in pads { props.push(Prop { mesh: pad, at: put(v(q.x, WATER + 0.004, q.y), rot_y(q.x)).scaled(q.z, q.z, q.z), kind: 5u32 }) }
+    props.push(Prop { mesh: g.add(vine(v(-2.6, 2.10, 1.0), v(0.2, 2.35, 0.6), 0.22, 0.032, 5000)), at: here, kind: 4u32 })
+    props.push(Prop { mesh: g.add(vine(v(0.6, 2.30, 0.2), v(3.2, 2.05, 0.8), 0.20, 0.036, 6000)), at: here, kind: 4u32 })
+    props.push(Prop { mesh: g.add(vine(v(-2.6, 3.0, -2.6), v(2.8, 2.9, -2.6), 0.45, 0.045, 7000)), at: here, kind: 4u32 })
+
+    // Locked swamp plate, horizon up, far behind the set.
+    let bytes = try { std.sys.Fs.read("/rex/swamp.png")? } catch { _ => fail bloodshot.Error { kind: bloodshot.ErrorKind.Io, detail: "swamp plate missing" } }
+    let plate = g.encoded_image(bytes.view_of())?
+    let sky = bloodshot.Mesh3D {}
+    let n = v(0.0, 0.0, 1.0)
+    sky.vertex(v(-11.0, -0.25, -9.6), n, 0.0368, 0.345)
+    sky.vertex(v(11.0, -0.25, -9.6), n, 0.9632, 0.345)
+    sky.vertex(v(11.0, 8.20, -9.6), n, 0.9632, 0.995)
+    sky.vertex(v(-11.0, 8.20, -9.6), n, 0.0368, 0.995)
+    sky.triangle(0, 1, 2)
+    sky.triangle(0, 2, 3)
+
+    let none = bloodshot.Map3D {}
+    Set {
+        mia: cast(mut g, "target/s26v2/mia.bsk")?, mia_eyes: cast(mut g, "target/s26v2/mia_eyes.bsk")?
+        leo: cast(mut g, "target/s26v2/leo.bsk")?, leo_eyes: cast(mut g, "target/s26v2/leo_eyes.bsk")?
+        mia_look: Look { color: picture(mut g, "target/s26/common/mia3.png")?, rough: picture(mut g, "target/s26/common/mia3_rs.png")?, normal: none, eye: picture(mut g, "target/people/mia_eye.png")? }
+        leo_look: Look { color: picture(mut g, "target/s26v2/leo3.png")?, rough: picture(mut g, "target/s26/common/leo3_rs.png")?, normal: picture(mut g, "target/people/leo_n.jpg")?, eye: picture(mut g, "target/people/leo_eye.png")? }
+        head: paint_mesh(mut g, move head)?, body: paint_mesh(mut g, move body)?, arm: paint_mesh(mut g, move arm)?, tail: paint_mesh(mut g, move tail)?
+        ruff: paint_mesh(mut g, ruff())?, tuft: paint_mesh(mut g, move tuft)?, crown: paint_mesh(mut g, crown())?
+        eye: paint_mesh(mut g, eyeball())?, lid: g.add(lid()), teeth: g.add(teeth())
+        ear_l: cast(mut g, "target/s26v2/ear_l.bsk")?, ear_r: cast(mut g, "target/s26v2/ear_r.bsk")?, ear_map: picture(mut g, "target/s26/common/ear.png")?
+        shin: paint_mesh(mut g, move shin)?, foot: paint_mesh(mut g, move foot)?, tongue: cast(mut g, "target/s26v2/tongue.bsk")?, moves: track("target/s26v2/track.bin")?
+        drool: g.add(drool()), lips: lips, white: white
+        water: g.add(water()), sky: g.add(move sky), plate: plate, card: g.add(bloodshot.Mesh3D.panel())
+        props: move props, hold: hold.clone(), takes: move takes
+    }
+}
+priv fn picture(mut g: bloodshot.Geometry3D, path: str) -> bloodshot.Map3D needs { std.sys.Fs } fails { bloodshot.Error } {
+    let bytes = load(path)?
+    g.encoded_image(bytes.view_of())?
+}
+
+
+// ---------------------------------------------------------------- BloodGrip
+priv const EYES: [f64; 5400] = [
+    0.050, 0.723, 0.183, -0.437, 0.907, -0.127, 1.932, 0.634, -0.170,
+    0.049, 0.723, 0.184, -0.436, 0.907, -0.127, 1.932, 0.634, -0.170,
+    0.050, 0.723, 0.185, -0.435, 0.907, -0.126, 1.932, 0.634, -0.170,
+    0.055, 0.723, 0.184, -0.434, 0.906, -0.126, 1.932, 0.634, -0.170,
+    0.062, 0.723, 0.181, -0.433, 0.906, -0.126, 1.932, 0.634, -0.170,
+    0.071, 0.724, 0.176, -0.431, 0.906, -0.125, 1.932, 0.634, -0.170,
+    0.080, 0.725, 0.169, -0.430, 0.905, -0.125, 1.932, 0.634, -0.170,
+    0.084, 0.726, 0.165, -0.430, 0.905, -0.125, 1.932, 0.634, -0.170,
+    0.098, 0.725, 0.157, -0.429, 0.905, -0.124, 1.932, 0.634, -0.170,
+    0.108, 0.723, 0.155, -0.428, 0.905, -0.124, 1.932, 0.634, -0.170,
+    0.117, 0.720, 0.157, -0.426, 0.904, -0.124, 1.932, 0.634, -0.170,
+    0.127, 0.716, 0.160, -0.422, 0.904, -0.124, 1.932, 0.634, -0.170,
+    0.138, 0.711, 0.163, -0.416, 0.903, -0.123, 1.932, 0.634, -0.170,
+    0.149, 0.705, 0.167, -0.409, 0.901, -0.123, 1.932, 0.634, -0.170,
+    0.154, 0.703, 0.169, -0.405, 0.901, -0.122, 1.932, 0.634, -0.170,
+    0.166, 0.699, 0.176, -0.393, 0.898, -0.122, 1.932, 0.634, -0.170,
+    0.171, 0.698, 0.181, -0.384, 0.896, -0.123, 1.932, 0.634, -0.170,
+    0.173, 0.694, 0.184, -0.377, 0.894, -0.123, 1.932, 0.634, -0.170,
+    0.173, 0.690, 0.186, -0.370, 0.892, -0.124, 1.932, 0.634, -0.170,
+    0.173, 0.690, 0.186, -0.366, 0.890, -0.125, 1.932, 0.634, -0.170,
+    0.173, 0.690, 0.185, -0.362, 0.889, -0.125, 1.932, 0.634, -0.170,
+    0.173, 0.691, 0.184, -0.361, 0.889, -0.125, 1.932, 0.634, -0.170,
+    0.173, 0.692, 0.183, -0.361, 0.889, -0.126, 1.932, 0.634, -0.170,
+    0.172, 0.694, 0.181, -0.361, 0.889, -0.126, 1.932, 0.634, -0.170,
+    0.172, 0.704, 0.179, -0.361, 0.890, -0.126, 1.932, 0.634, -0.170,
+    0.172, 0.707, 0.178, -0.362, 0.890, -0.126, 1.932, 0.634, -0.170,
+    0.172, 0.711, 0.176, -0.362, 0.890, -0.126, 1.932, 0.634, -0.170,
+    0.172, 0.707, 0.174, -0.363, 0.889, -0.125, 1.932, 0.634, -0.170,
+    0.172, 0.704, 0.173, -0.363, 0.889, -0.125, 1.932, 0.634, -0.170,
+    0.172, 0.700, 0.170, -0.363, 0.889, -0.124, 1.932, 0.634, -0.170,
+    0.172, 0.701, 0.169, -0.363, 0.889, -0.124, 1.932, 0.634, -0.170,
+    0.172, 0.701, 0.168, -0.363, 0.888, -0.123, 1.932, 0.634, -0.170,
+    0.161, 0.711, 0.177, -0.364, 0.888, -0.122, 1.932, 0.634, -0.170,
+    0.145, 0.714, 0.183, -0.364, 0.887, -0.121, 1.932, 0.634, -0.170,
+    0.122, 0.724, 0.189, -0.363, 0.886, -0.121, 1.932, 0.634, -0.170,
+    0.092, 0.732, 0.191, -0.363, 0.886, -0.120, 1.932, 0.634, -0.170,
+    0.059, 0.736, 0.188, -0.362, 0.885, -0.120, 1.932, 0.634, -0.170,
+    0.028, 0.737, 0.182, -0.360, 0.884, -0.120, 1.932, 0.634, -0.170,
+    0.002, 0.739, 0.175, -0.358, 0.884, -0.121, 1.932, 0.634, -0.170,
+    -0.017, 0.740, 0.169, -0.355, 0.883, -0.122, 1.932, 0.634, -0.170,
+    -0.028, 0.741, 0.167, -0.353, 0.882, -0.123, 1.932, 0.634, -0.170,
+    -0.032, 0.740, 0.169, -0.351, 0.882, -0.124, 1.932, 0.634, -0.170,
+    -0.034, 0.739, 0.172, -0.349, 0.881, -0.125, 1.932, 0.634, -0.170,
+    -0.035, 0.739, 0.174, -0.348, 0.881, -0.125, 1.932, 0.634, -0.170,
+    -0.035, 0.738, 0.176, -0.348, 0.880, -0.124, 1.932, 0.634, -0.170,
+    -0.035, 0.738, 0.177, -0.348, 0.880, -0.124, 1.932, 0.634, -0.170,
+    -0.035, 0.738, 0.179, -0.348, 0.880, -0.124, 1.932, 0.634, -0.170,
+    -0.035, 0.737, 0.180, -0.348, 0.880, -0.124, 1.932, 0.634, -0.170,
+    -0.035, 0.737, 0.181, -0.348, 0.880, -0.124, 1.932, 0.634, -0.170,
+    -0.036, 0.737, 0.183, -0.348, 0.880, -0.124, 1.932, 0.634, -0.170,
+    -0.036, 0.736, 0.183, -0.349, 0.881, -0.124, 1.932, 0.634, -0.170,
+    -0.037, 0.736, 0.185, -0.349, 0.881, -0.124, 1.932, 0.634, -0.170,
+    -0.038, 0.735, 0.186, -0.349, 0.882, -0.124, 1.932, 0.634, -0.170,
+    -0.039, 0.735, 0.186, -0.350, 0.882, -0.125, 1.932, 0.634, -0.170,
+    -0.026, 0.733, 0.193, -0.349, 0.883, -0.126, 1.932, 0.634, -0.170,
+    0.003, 0.722, 0.204, -0.346, 0.886, -0.126, 1.932, 0.634, -0.170,
+    0.018, 0.719, 0.208, -0.344, 0.886, -0.127, 1.932, 0.634, -0.170,
+    0.070, 0.711, 0.214, -0.338, 0.886, -0.129, 1.932, 0.634, -0.170,
+    0.106, 0.704, 0.212, -0.333, 0.886, -0.130, 1.932, 0.634, -0.170,
+    0.124, 0.699, 0.209, -0.330, 0.886, -0.130, 1.932, 0.634, -0.170,
+    0.166, 0.684, 0.201, -0.322, 0.885, -0.131, 1.932, 0.634, -0.170,
+    0.183, 0.679, 0.198, -0.317, 0.884, -0.132, 1.932, 0.634, -0.170,
+    0.187, 0.677, 0.199, -0.314, 0.884, -0.132, 1.932, 0.634, -0.170,
+    0.192, 0.673, 0.204, -0.307, 0.883, -0.131, 1.932, 0.634, -0.170,
+    0.193, 0.671, 0.207, -0.303, 0.882, -0.129, 1.932, 0.634, -0.170,
+    0.193, 0.671, 0.211, -0.300, 0.881, -0.128, 1.932, 0.634, -0.170,
+    0.193, 0.677, 0.214, -0.297, 0.880, -0.126, 1.932, 0.634, -0.170,
+    0.191, 0.681, 0.214, -0.295, 0.880, -0.124, 1.932, 0.634, -0.170,
+    0.189, 0.681, 0.212, -0.294, 0.879, -0.123, 1.932, 0.634, -0.170,
+    0.185, 0.678, 0.208, -0.293, 0.879, -0.122, 1.932, 0.634, -0.170,
+    0.181, 0.676, 0.202, -0.294, 0.879, -0.121, 1.932, 0.634, -0.170,
+    0.176, 0.680, 0.197, -0.294, 0.879, -0.120, 1.932, 0.634, -0.170,
+    0.174, 0.684, 0.192, -0.295, 0.879, -0.120, 1.932, 0.634, -0.170,
+    0.172, 0.686, 0.188, -0.295, 0.879, -0.120, 1.932, 0.634, -0.170,
+    0.173, 0.686, 0.186, -0.295, 0.878, -0.119, 1.932, 0.634, -0.170,
+    0.175, 0.684, 0.185, -0.296, 0.878, -0.119, 1.932, 0.634, -0.170,
+    0.177, 0.692, 0.185, -0.296, 0.878, -0.119, 1.932, 0.634, -0.170,
+    0.179, 0.698, 0.183, -0.297, 0.878, -0.118, 1.932, 0.634, -0.170,
+    0.179, 0.699, 0.181, -0.297, 0.878, -0.118, 1.932, 0.634, -0.170,
+    0.178, 0.697, 0.178, -0.298, 0.878, -0.118, 1.932, 0.634, -0.170,
+    0.177, 0.692, 0.173, -0.299, 0.878, -0.118, 1.932, 0.634, -0.170,
+    0.176, 0.692, 0.169, -0.299, 0.878, -0.117, 1.932, 0.634, -0.170,
+    0.175, 0.695, 0.166, -0.300, 0.878, -0.117, 1.932, 0.634, -0.170,
+    0.176, 0.696, 0.165, -0.300, 0.878, -0.117, 1.932, 0.634, -0.170,
+    0.178, 0.695, 0.166, -0.301, 0.877, -0.117, 1.932, 0.634, -0.170,
+    0.182, 0.692, 0.169, -0.302, 0.877, -0.117, 1.932, 0.634, -0.170,
+    0.185, 0.693, 0.173, -0.302, 0.878, -0.117, 1.932, 0.634, -0.170,
+    0.188, 0.697, 0.176, -0.303, 0.878, -0.117, 1.932, 0.634, -0.170,
+    0.190, 0.697, 0.178, -0.304, 0.878, -0.118, 1.932, 0.634, -0.170,
+    0.190, 0.695, 0.180, -0.304, 0.878, -0.118, 1.932, 0.634, -0.170,
+    0.189, 0.691, 0.180, -0.305, 0.878, -0.118, 1.932, 0.634, -0.170,
+    0.186, 0.688, 0.179, -0.306, 0.878, -0.118, 1.932, 0.634, -0.170,
+    0.184, 0.690, 0.179, -0.306, 0.879, -0.118, 1.932, 0.634, -0.170,
+    0.183, 0.691, 0.180, -0.307, 0.879, -0.119, 1.932, 0.634, -0.170,
+    0.183, 0.690, 0.183, -0.308, 0.879, -0.119, 1.932, 0.634, -0.170,
+    0.185, 0.687, 0.187, -0.308, 0.880, -0.119, 1.932, 0.634, -0.170,
+    0.184, 0.689, 0.185, -0.308, 0.879, -0.119, 1.932, 0.634, -0.170,
+    0.184, 0.689, 0.185, -0.308, 0.879, -0.119, 1.931, 0.635, -0.169,
+    0.184, 0.689, 0.185, -0.308, 0.879, -0.119, 1.930, 0.637, -0.168,
+    0.184, 0.689, 0.185, -0.308, 0.879, -0.119, 1.929, 0.646, -0.167,
+    0.184, 0.689, 0.185, -0.308, 0.879, -0.119, 1.919, 0.658, -0.168,
+    0.184, 0.689, 0.185, -0.308, 0.879, -0.119, 1.897, 0.671, -0.169,
+    0.184, 0.689, 0.185, -0.308, 0.879, -0.119, 1.866, 0.682, -0.170,
+    0.184, 0.689, 0.185, -0.308, 0.879, -0.119, 1.827, 0.691, -0.172,
+    0.184, 0.689, 0.185, -0.308, 0.879, -0.119, 1.778, 0.698, -0.178,
+    0.184, 0.689, 0.185, -0.308, 0.879, -0.119, 1.715, 0.712, -0.196,
+    0.184, 0.689, 0.185, -0.308, 0.879, -0.119, 1.663, 0.729, -0.203,
+    0.184, 0.689, 0.185, -0.308, 0.879, -0.119, 1.615, 0.745, -0.203,
+    0.184, 0.689, 0.185, -0.308, 0.879, -0.119, 1.570, 0.750, -0.203,
+    0.184, 0.689, 0.185, -0.308, 0.879, -0.119, 1.529, 0.751, -0.204,
+    0.184, 0.689, 0.185, -0.308, 0.879, -0.119, 1.494, 0.750, -0.206,
+    0.184, 0.689, 0.185, -0.308, 0.879, -0.119, 1.467, 0.745, -0.208,
+    0.184, 0.689, 0.185, -0.308, 0.879, -0.119, 1.432, 0.735, -0.223,
+    0.184, 0.689, 0.185, -0.308, 0.879, -0.119, 1.394, 0.715, -0.240,
+    0.184, 0.689, 0.185, -0.308, 0.879, -0.119, 1.391, 0.713, -0.241,
+    0.184, 0.689, 0.185, -0.308, 0.879, -0.119, 1.390, 0.711, -0.241,
+    0.184, 0.689, 0.185, -0.308, 0.879, -0.119, 1.390, 0.710, -0.240,
+    0.184, 0.689, 0.185, -0.308, 0.879, -0.119, 1.391, 0.708, -0.238,
+    0.184, 0.689, 0.185, -0.308, 0.879, -0.119, 1.393, 0.707, -0.235,
+    0.184, 0.689, 0.185, -0.308, 0.879, -0.119, 1.394, 0.706, -0.233,
+    0.184, 0.689, 0.185, -0.308, 0.879, -0.119, 1.396, 0.705, -0.230,
+    0.184, 0.689, 0.185, -0.308, 0.879, -0.119, 1.403, 0.708, -0.225,
+    0.184, 0.689, 0.185, -0.308, 0.879, -0.119, 1.476, 0.724, -0.170,
+    0.184, 0.689, 0.185, -0.308, 0.879, -0.119, 1.511, 0.710, -0.129,
+    0.184, 0.689, 0.185, -0.308, 0.879, -0.119, 1.511, 0.710, -0.130,
+    0.184, 0.689, 0.185, -0.308, 0.879, -0.119, 1.510, 0.711, -0.133,
+    0.184, 0.689, 0.185, -0.308, 0.879, -0.119, 1.509, 0.711, -0.136,
+    0.184, 0.689, 0.185, -0.308, 0.879, -0.119, 1.509, 0.712, -0.140,
+    0.184, 0.689, 0.185, -0.308, 0.879, -0.119, 1.509, 0.713, -0.143,
+    0.184, 0.689, 0.185, -0.308, 0.879, -0.119, 1.510, 0.713, -0.146,
+    0.184, 0.689, 0.185, -0.308, 0.879, -0.119, 1.511, 0.714, -0.149,
+    0.184, 0.689, 0.185, -0.308, 0.879, -0.119, 1.489, 0.721, -0.183,
+    0.184, 0.689, 0.185, -0.308, 0.879, -0.119, 1.462, 0.709, -0.202,
+    0.184, 0.689, 0.185, -0.308, 0.879, -0.119, 1.457, 0.686, -0.192,
+    0.184, 0.689, 0.185, -0.308, 0.879, -0.119, 1.449, 0.659, -0.179,
+    0.184, 0.689, 0.185, -0.308, 0.879, -0.119, 1.441, 0.632, -0.166,
+    0.184, 0.689, 0.185, -0.308, 0.879, -0.119, 1.434, 0.610, -0.156,
+    0.184, 0.689, 0.185, -0.308, 0.879, -0.119, 1.430, 0.598, -0.151,
+    0.184, 0.689, 0.185, -0.308, 0.879, -0.119, 1.433, 0.631, -0.154,
+    0.184, 0.689, 0.185, -0.308, 0.879, -0.119, 1.447, 0.732, -0.171,
+    0.184, 0.689, 0.185, -0.308, 0.879, -0.119, 1.427, 0.826, -0.172,
+    0.184, 0.689, 0.185, -0.308, 0.879, -0.119, 1.379, 0.861, -0.150,
+    0.184, 0.689, 0.185, -0.308, 0.879, -0.119, 1.313, 0.869, -0.110,
+    0.184, 0.689, 0.185, -0.308, 0.879, -0.119, 1.236, 0.856, -0.056,
+    0.184, 0.689, 0.185, -0.308, 0.879, -0.119, 1.155, 0.826, 0.003,
+    0.184, 0.689, 0.185, -0.308, 0.879, -0.119, 1.080, 0.782, 0.059,
+    0.184, 0.689, 0.185, -0.308, 0.879, -0.119, 1.017, 0.731, 0.105,
+    0.184, 0.689, 0.185, -0.308, 0.879, -0.119, 1.003, 0.678, 0.114,
+    0.184, 0.689, 0.185, -0.308, 0.879, -0.119, 1.016, 0.618, 0.104,
+    0.184, 0.689, 0.185, -0.308, 0.879, -0.119, 1.026, 0.615, 0.096,
+    0.184, 0.689, 0.185, -0.308, 0.879, -0.119, 1.037, 0.642, 0.087,
+    0.184, 0.689, 0.185, -0.308, 0.879, -0.119, 1.047, 0.679, 0.079,
+    0.184, 0.689, 0.185, -0.308, 0.879, -0.119, 1.056, 0.717, 0.070,
+    0.184, 0.689, 0.185, -0.308, 0.879, -0.119, 1.061, 0.747, 0.064,
+    0.184, 0.689, 0.185, -0.308, 0.879, -0.119, 1.061, 0.760, 0.062,
+    0.184, 0.689, 0.185, -0.308, 0.879, -0.119, 1.076, 0.758, 0.074,
+    0.184, 0.689, 0.185, -0.308, 0.879, -0.119, 1.122, 0.743, 0.105,
+    0.184, 0.689, 0.185, -0.308, 0.879, -0.119, 1.130, 0.732, 0.109,
+    0.184, 0.689, 0.185, -0.308, 0.879, -0.119, 1.128, 0.724, 0.107,
+    0.184, 0.689, 0.185, -0.308, 0.879, -0.119, 1.127, 0.720, 0.107,
+    0.184, 0.689, 0.185, -0.308, 0.879, -0.119, 1.126, 0.719, 0.108,
+    0.184, 0.689, 0.185, -0.308, 0.879, -0.119, 1.126, 0.717, 0.110,
+    0.184, 0.689, 0.185, -0.308, 0.879, -0.119, 1.126, 0.716, 0.113,
+    0.184, 0.689, 0.185, -0.308, 0.879, -0.119, 1.082, 0.725, 0.088,
+    0.184, 0.689, 0.185, -0.308, 0.879, -0.119, 1.035, 0.724, 0.045,
+    0.184, 0.689, 0.185, -0.308, 0.879, -0.119, 1.035, 0.723, 0.046,
+    0.184, 0.689, 0.185, -0.308, 0.879, -0.119, 1.036, 0.722, 0.048,
+    0.184, 0.689, 0.185, -0.308, 0.879, -0.119, 1.036, 0.721, 0.049,
+    0.134, 0.678, 0.197, -0.355, 0.866, -0.095, 1.036, 0.721, 0.048,
+    0.134, 0.678, 0.197, -0.355, 0.866, -0.095, 1.036, 0.721, 0.048,
+    0.134, 0.678, 0.197, -0.355, 0.865, -0.095, 1.036, 0.721, 0.048,
+    0.134, 0.678, 0.197, -0.356, 0.865, -0.097, 1.036, 0.721, 0.048,
+    0.134, 0.678, 0.197, -0.357, 0.866, -0.101, 1.036, 0.721, 0.048,
+    0.134, 0.678, 0.197, -0.360, 0.866, -0.107, 1.036, 0.721, 0.048,
+    0.134, 0.678, 0.197, -0.362, 0.867, -0.114, 1.036, 0.721, 0.048,
+    0.134, 0.678, 0.197, -0.365, 0.868, -0.123, 1.036, 0.721, 0.048,
+    0.134, 0.678, 0.197, -0.368, 0.869, -0.132, 1.036, 0.721, 0.048,
+    0.134, 0.678, 0.197, -0.371, 0.871, -0.142, 1.036, 0.721, 0.048,
+    0.134, 0.678, 0.197, -0.374, 0.872, -0.152, 1.036, 0.721, 0.048,
+    0.134, 0.678, 0.197, -0.377, 0.873, -0.162, 1.036, 0.721, 0.048,
+    0.134, 0.678, 0.197, -0.380, 0.873, -0.172, 1.036, 0.721, 0.048,
+    0.134, 0.678, 0.197, -0.383, 0.874, -0.181, 1.036, 0.721, 0.048,
+    0.134, 0.678, 0.197, -0.385, 0.875, -0.189, 1.036, 0.721, 0.048,
+    0.134, 0.678, 0.197, -0.388, 0.875, -0.196, 1.036, 0.721, 0.048,
+    0.134, 0.678, 0.197, -0.389, 0.876, -0.202, 1.036, 0.721, 0.048,
+    0.134, 0.678, 0.197, -0.390, 0.876, -0.205, 1.036, 0.721, 0.048,
+    0.134, 0.678, 0.197, -0.391, 0.876, -0.207, 1.036, 0.721, 0.048,
+    0.134, 0.678, 0.197, -0.391, 0.877, -0.208, 1.036, 0.721, 0.048,
+    0.134, 0.678, 0.197, -0.391, 0.877, -0.208, 1.036, 0.721, 0.048,
+    0.134, 0.678, 0.197, -0.391, 0.878, -0.209, 1.036, 0.721, 0.048,
+    0.134, 0.678, 0.197, -0.388, 0.878, -0.212, 1.036, 0.721, 0.048,
+    0.134, 0.678, 0.197, -0.381, 0.877, -0.220, 1.036, 0.721, 0.048,
+    0.134, 0.678, 0.197, -0.374, 0.876, -0.230, 1.036, 0.721, 0.048,
+    0.134, 0.678, 0.197, -0.372, 0.876, -0.233, 1.036, 0.721, 0.048,
+    0.134, 0.678, 0.197, -0.375, 0.876, -0.229, 1.036, 0.721, 0.048,
+    0.134, 0.678, 0.197, -0.380, 0.877, -0.221, 1.036, 0.721, 0.048,
+    0.134, 0.678, 0.197, -0.387, 0.878, -0.211, 1.036, 0.721, 0.048,
+    0.134, 0.678, 0.197, -0.396, 0.879, -0.202, 1.036, 0.721, 0.048,
+    0.134, 0.678, 0.197, -0.404, 0.879, -0.194, 1.036, 0.721, 0.048,
+    0.134, 0.678, 0.197, -0.411, 0.879, -0.188, 1.036, 0.721, 0.048,
+    0.134, 0.678, 0.197, -0.414, 0.879, -0.185, 1.036, 0.721, 0.048,
+    0.134, 0.678, 0.197, -0.413, 0.878, -0.185, 1.036, 0.721, 0.048,
+    0.134, 0.678, 0.197, -0.408, 0.878, -0.187, 1.036, 0.721, 0.048,
+    0.134, 0.678, 0.197, -0.400, 0.877, -0.191, 1.036, 0.721, 0.048,
+    0.134, 0.678, 0.197, -0.391, 0.876, -0.198, 1.036, 0.721, 0.048,
+    0.134, 0.678, 0.197, -0.381, 0.874, -0.206, 1.036, 0.721, 0.048,
+    0.134, 0.678, 0.197, -0.373, 0.873, -0.214, 1.036, 0.721, 0.048,
+    0.134, 0.678, 0.197, -0.367, 0.872, -0.220, 1.036, 0.721, 0.048,
+    0.134, 0.678, 0.197, -0.364, 0.871, -0.223, 1.036, 0.721, 0.048,
+    0.134, 0.678, 0.197, -0.364, 0.871, -0.222, 1.036, 0.721, 0.048,
+    0.134, 0.678, 0.197, -0.367, 0.872, -0.217, 1.036, 0.721, 0.048,
+    0.134, 0.678, 0.197, -0.372, 0.872, -0.208, 1.036, 0.721, 0.048,
+    0.134, 0.678, 0.197, -0.380, 0.873, -0.198, 1.036, 0.721, 0.048,
+    0.134, 0.678, 0.197, -0.389, 0.874, -0.189, 1.036, 0.721, 0.048,
+    0.134, 0.678, 0.197, -0.398, 0.875, -0.181, 1.036, 0.721, 0.048,
+    0.134, 0.678, 0.197, -0.405, 0.875, -0.176, 1.036, 0.721, 0.048,
+    0.134, 0.678, 0.197, -0.408, 0.876, -0.173, 1.036, 0.721, 0.048,
+    0.134, 0.678, 0.197, -0.408, 0.876, -0.173, 1.036, 0.721, 0.048,
+    0.134, 0.678, 0.197, -0.403, 0.876, -0.176, 1.036, 0.721, 0.048,
+    0.134, 0.678, 0.197, -0.395, 0.876, -0.181, 1.036, 0.721, 0.048,
+    0.134, 0.678, 0.197, -0.386, 0.876, -0.188, 1.036, 0.721, 0.048,
+    0.134, 0.678, 0.197, -0.377, 0.875, -0.197, 1.036, 0.721, 0.048,
+    0.134, 0.678, 0.197, -0.370, 0.875, -0.206, 1.036, 0.721, 0.048,
+    0.134, 0.678, 0.197, -0.365, 0.874, -0.213, 1.036, 0.721, 0.048,
+    0.134, 0.678, 0.197, -0.363, 0.874, -0.217, 1.036, 0.721, 0.048,
+    0.134, 0.678, 0.197, -0.363, 0.875, -0.216, 1.036, 0.721, 0.048,
+    0.134, 0.678, 0.197, -0.367, 0.875, -0.209, 1.036, 0.721, 0.048,
+    0.134, 0.678, 0.197, -0.374, 0.876, -0.200, 1.036, 0.721, 0.048,
+    0.134, 0.678, 0.197, -0.381, 0.877, -0.193, 1.036, 0.721, 0.048,
+    0.134, 0.678, 0.197, -0.385, 0.877, -0.188, 1.036, 0.721, 0.048,
+    0.134, 0.678, 0.197, -0.387, 0.877, -0.188, 1.036, 0.721, 0.048,
+    0.134, 0.678, 0.197, -0.386, 0.877, -0.191, 1.036, 0.721, 0.048,
+    0.134, 0.678, 0.197, -0.385, 0.877, -0.195, 1.036, 0.721, 0.048,
+    0.134, 0.678, 0.197, -0.385, 0.876, -0.198, 1.036, 0.721, 0.048,
+    0.134, 0.678, 0.197, -0.386, 0.876, -0.201, 1.036, 0.721, 0.048,
+    0.134, 0.678, 0.197, -0.388, 0.876, -0.204, 1.036, 0.721, 0.048,
+    0.134, 0.678, 0.197, -0.389, 0.875, -0.206, 1.036, 0.721, 0.048,
+    0.134, 0.678, 0.197, -0.392, 0.876, -0.207, 1.036, 0.721, 0.048,
+    0.134, 0.678, 0.197, -0.394, 0.876, -0.209, 1.036, 0.721, 0.048,
+    0.134, 0.678, 0.197, -0.396, 0.876, -0.211, 1.036, 0.721, 0.048,
+    0.134, 0.678, 0.197, -0.397, 0.876, -0.212, 1.036, 0.721, 0.048,
+    0.134, 0.678, 0.197, -0.399, 0.876, -0.213, 1.036, 0.721, 0.048,
+    0.134, 0.678, 0.197, -0.400, 0.876, -0.213, 1.036, 0.721, 0.048,
+    0.134, 0.678, 0.197, -0.401, 0.876, -0.212, 1.036, 0.721, 0.048,
+    0.134, 0.678, 0.197, -0.402, 0.876, -0.212, 1.036, 0.721, 0.048,
+    0.134, 0.678, 0.197, -0.403, 0.877, -0.211, 1.036, 0.721, 0.048,
+    0.134, 0.678, 0.197, -0.403, 0.877, -0.211, 1.036, 0.721, 0.048,
+    0.134, 0.678, 0.197, -0.405, 0.877, -0.210, 1.036, 0.721, 0.048,
+    0.134, 0.678, 0.197, -0.407, 0.878, -0.207, 1.036, 0.721, 0.048,
+    0.134, 0.678, 0.197, -0.410, 0.876, -0.206, 1.036, 0.721, 0.048,
+    0.134, 0.678, 0.197, -0.411, 0.877, -0.205, 1.036, 0.721, 0.048,
+    0.134, 0.678, 0.197, -0.408, 0.877, -0.207, 1.036, 0.721, 0.048,
+    0.134, 0.678, 0.197, -0.404, 0.877, -0.210, 1.036, 0.721, 0.048,
+    0.134, 0.678, 0.197, -0.400, 0.877, -0.214, 1.036, 0.721, 0.048,
+    0.134, 0.678, 0.197, -0.396, 0.878, -0.218, 1.036, 0.721, 0.048,
+    0.134, 0.678, 0.197, -0.393, 0.878, -0.221, 1.036, 0.721, 0.048,
+    0.134, 0.678, 0.197, -0.391, 0.878, -0.222, 1.036, 0.721, 0.048,
+    0.134, 0.678, 0.197, -0.391, 0.878, -0.222, 1.036, 0.721, 0.048,
+    0.134, 0.678, 0.197, -0.393, 0.879, -0.220, 1.036, 0.721, 0.048,
+    0.134, 0.678, 0.197, -0.395, 0.879, -0.217, 1.036, 0.721, 0.048,
+    0.134, 0.678, 0.197, -0.398, 0.880, -0.214, 1.036, 0.721, 0.048,
+    0.134, 0.678, 0.197, -0.402, 0.880, -0.210, 1.036, 0.721, 0.048,
+    0.134, 0.678, 0.197, -0.405, 0.880, -0.206, 1.036, 0.721, 0.048,
+    0.134, 0.678, 0.197, -0.407, 0.881, -0.204, 1.036, 0.721, 0.048,
+    0.134, 0.678, 0.197, -0.406, 0.881, -0.205, 1.112, 0.729, -0.034,
+    0.136, 0.676, 0.198, -0.406, 0.881, -0.205, 1.111, 0.730, -0.034,
+    0.139, 0.675, 0.199, -0.406, 0.881, -0.205, 1.108, 0.731, -0.033,
+    0.140, 0.674, 0.199, -0.406, 0.881, -0.205, 1.104, 0.732, -0.032,
+    0.142, 0.673, 0.199, -0.406, 0.881, -0.205, 1.088, 0.736, -0.040,
+    0.144, 0.672, 0.199, -0.406, 0.881, -0.205, 1.068, 0.741, -0.050,
+    0.146, 0.671, 0.198, -0.406, 0.881, -0.205, 1.053, 0.742, -0.049,
+    0.148, 0.670, 0.197, -0.406, 0.881, -0.205, 1.049, 0.740, -0.038,
+    0.150, 0.670, 0.195, -0.406, 0.881, -0.205, 1.052, 0.735, -0.021,
+    0.151, 0.669, 0.193, -0.406, 0.881, -0.205, 1.052, 0.733, -0.017,
+    0.151, 0.669, 0.190, -0.406, 0.881, -0.205, 1.044, 0.733, -0.015,
+    0.151, 0.669, 0.187, -0.406, 0.881, -0.205, 1.027, 0.735, -0.001,
+    0.151, 0.670, 0.184, -0.406, 0.881, -0.205, 1.004, 0.739, 0.022,
+    0.150, 0.671, 0.181, -0.406, 0.881, -0.205, 0.980, 0.739, 0.035,
+    0.148, 0.671, 0.179, -0.406, 0.881, -0.205, 0.964, 0.737, 0.033,
+    0.146, 0.672, 0.176, -0.406, 0.881, -0.205, 0.955, 0.731, 0.018,
+    0.143, 0.674, 0.173, -0.406, 0.881, -0.205, 0.953, 0.727, 0.011,
+    0.139, 0.677, 0.169, -0.406, 0.881, -0.205, 0.954, 0.727, 0.011,
+    0.134, 0.681, 0.164, -0.406, 0.881, -0.205, 0.954, 0.726, 0.011,
+    0.129, 0.683, 0.161, -0.406, 0.881, -0.205, 0.954, 0.726, 0.011,
+    0.126, 0.685, 0.158, -0.406, 0.881, -0.205, 0.954, 0.725, 0.011,
+    0.123, 0.687, 0.157, -0.406, 0.881, -0.205, 0.954, 0.725, 0.011,
+    0.122, 0.687, 0.157, -0.406, 0.881, -0.205, 0.948, 0.723, -0.004,
+    0.120, 0.688, 0.157, -0.406, 0.881, -0.205, 0.930, 0.714, -0.027,
+    0.119, 0.688, 0.156, -0.406, 0.881, -0.205, 0.928, 0.714, -0.028,
+    0.117, 0.689, 0.156, -0.406, 0.881, -0.205, 0.928, 0.715, -0.028,
+    0.116, 0.689, 0.156, -0.406, 0.881, -0.205, 0.928, 0.716, -0.028,
+    0.115, 0.690, 0.155, -0.406, 0.881, -0.205, 0.928, 0.717, -0.028,
+    0.114, 0.691, 0.155, -0.406, 0.881, -0.205, 0.930, 0.720, -0.023,
+    0.113, 0.691, 0.154, -0.406, 0.881, -0.205, 0.945, 0.731, 0.018,
+    0.113, 0.691, 0.154, -0.406, 0.881, -0.205, 0.931, 0.733, 0.041,
+    0.112, 0.692, 0.153, -0.406, 0.881, -0.205, 0.895, 0.739, 0.033,
+    0.112, 0.692, 0.153, -0.406, 0.881, -0.205, 0.862, 0.742, 0.034,
+    0.111, 0.692, 0.153, -0.406, 0.881, -0.205, 0.843, 0.741, 0.043,
+    0.111, 0.692, 0.152, -0.406, 0.881, -0.205, 0.841, 0.737, 0.059,
+    0.112, 0.692, 0.152, -0.406, 0.881, -0.205, 0.843, 0.733, 0.071,
+    0.112, 0.692, 0.151, -0.406, 0.881, -0.205, 0.839, 0.733, 0.072,
+    0.112, 0.692, 0.151, -0.406, 0.881, -0.205, 0.823, 0.733, 0.077,
+    0.113, 0.692, 0.150, -0.406, 0.881, -0.205, 0.800, 0.738, 0.103,
+    0.114, 0.692, 0.150, -0.406, 0.881, -0.205, 0.772, 0.740, 0.122,
+    0.115, 0.692, 0.150, -0.406, 0.881, -0.205, 0.751, 0.738, 0.126,
+    0.116, 0.691, 0.149, -0.406, 0.881, -0.205, 0.739, 0.734, 0.116,
+    0.118, 0.691, 0.149, -0.406, 0.881, -0.205, 0.734, 0.728, 0.102,
+    0.119, 0.690, 0.149, -0.406, 0.881, -0.205, 0.734, 0.727, 0.102,
+    0.121, 0.690, 0.149, -0.406, 0.881, -0.205, 0.734, 0.726, 0.102,
+    0.122, 0.689, 0.148, -0.406, 0.881, -0.205, 0.735, 0.726, 0.102,
+    0.124, 0.689, 0.148, -0.406, 0.881, -0.205, 0.735, 0.726, 0.102,
+    0.125, 0.688, 0.148, -0.406, 0.881, -0.205, 0.735, 0.725, 0.103,
+    0.127, 0.687, 0.148, -0.406, 0.881, -0.205, 0.755, 0.721, 0.144,
+    0.129, 0.686, 0.148, -0.406, 0.881, -0.205, 0.776, 0.715, 0.172,
+    0.131, 0.686, 0.149, -0.406, 0.881, -0.205, 0.776, 0.715, 0.172,
+    0.133, 0.685, 0.149, -0.406, 0.881, -0.205, 0.776, 0.716, 0.172,
+    0.136, 0.684, 0.150, -0.406, 0.881, -0.205, 0.776, 0.716, 0.172,
+    0.138, 0.683, 0.150, -0.406, 0.881, -0.205, 0.776, 0.717, 0.172,
+    0.140, 0.682, 0.151, -0.406, 0.881, -0.205, 0.775, 0.718, 0.172,
+    0.143, 0.681, 0.151, -0.406, 0.881, -0.205, 0.743, 0.728, 0.138,
+    0.145, 0.680, 0.152, -0.406, 0.881, -0.205, 0.703, 0.734, 0.086,
+    0.147, 0.679, 0.152, -0.406, 0.881, -0.205, 0.672, 0.739, 0.074,
+    0.148, 0.678, 0.153, -0.406, 0.881, -0.205, 0.645, 0.742, 0.074,
+    0.150, 0.678, 0.154, -0.406, 0.881, -0.205, 0.632, 0.741, 0.083,
+    0.151, 0.678, 0.153, -0.406, 0.881, -0.205, 0.631, 0.737, 0.100,
+    0.152, 0.679, 0.148, -0.406, 0.881, -0.205, 0.632, 0.734, 0.110,
+    0.152, 0.682, 0.141, -0.406, 0.881, -0.205, 0.625, 0.733, 0.112,
+    0.153, 0.683, 0.133, -0.406, 0.881, -0.205, 0.611, 0.737, 0.128,
+    0.155, 0.684, 0.129, -0.406, 0.881, -0.205, 0.593, 0.740, 0.149,
+    0.158, 0.683, 0.127, -0.406, 0.881, -0.205, 0.575, 0.741, 0.158,
+    0.160, 0.683, 0.128, -0.406, 0.881, -0.205, 0.563, 0.737, 0.153,
+    0.161, 0.682, 0.130, -0.406, 0.881, -0.205, 0.553, 0.726, 0.137,
+    0.161, 0.682, 0.132, -0.406, 0.881, -0.205, 0.545, 0.717, 0.135,
+    0.161, 0.681, 0.136, -0.406, 0.881, -0.205, 0.533, 0.707, 0.138,
+    0.160, 0.681, 0.139, -0.406, 0.881, -0.205, 0.510, 0.701, 0.128,
+    0.158, 0.681, 0.143, -0.406, 0.881, -0.205, 0.485, 0.691, 0.123,
+    0.157, 0.680, 0.146, -0.406, 0.881, -0.205, 0.466, 0.678, 0.128,
+    0.155, 0.680, 0.149, -0.406, 0.881, -0.205, 0.454, 0.660, 0.143,
+    0.153, 0.681, 0.152, -0.406, 0.881, -0.205, 0.448, 0.641, 0.163,
+    0.150, 0.681, 0.153, -0.406, 0.881, -0.205, 0.439, 0.627, 0.165,
+    0.148, 0.682, 0.154, -0.406, 0.881, -0.205, 0.429, 0.614, 0.168,
+    0.146, 0.683, 0.154, -0.406, 0.881, -0.205, 0.421, 0.603, 0.170,
+    0.145, 0.683, 0.154, -0.406, 0.881, -0.205, 0.414, 0.594, 0.172,
+    0.143, 0.684, 0.154, -0.406, 0.881, -0.205, 0.409, 0.588, 0.174,
+    0.140, 0.684, 0.155, -0.406, 0.881, -0.205, 0.405, 0.584, 0.175,
+    0.137, 0.685, 0.155, -0.406, 0.881, -0.205, 0.399, 0.583, 0.177,
+    0.134, 0.686, 0.156, -0.406, 0.881, -0.205, 0.395, 0.584, 0.178,
+    0.132, 0.686, 0.157, -0.406, 0.881, -0.205, 0.398, 0.585, 0.177,
+    0.130, 0.687, 0.157, -0.406, 0.881, -0.205, 0.408, 0.586, 0.174,
+    0.128, 0.687, 0.157, -0.406, 0.881, -0.205, 0.416, 0.586, 0.172,
+    0.115, 0.698, 0.160, -0.406, 0.881, -0.205, 0.416, 0.586, 0.172,
+    0.108, 0.700, 0.160, -0.406, 0.881, -0.205, 0.408, 0.587, 0.174,
+    0.101, 0.699, 0.168, -0.406, 0.881, -0.205, 0.397, 0.587, 0.177,
+    0.090, 0.698, 0.180, -0.406, 0.881, -0.205, 0.390, 0.587, 0.179,
+    0.073, 0.700, 0.183, -0.406, 0.881, -0.205, 0.394, 0.591, 0.178,
+    0.054, 0.705, 0.175, -0.406, 0.881, -0.205, 0.415, 0.607, 0.172,
+    0.038, 0.710, 0.161, -0.406, 0.881, -0.205, 0.444, 0.632, 0.164,
+    0.029, 0.713, 0.150, -0.406, 0.881, -0.205, 0.471, 0.657, 0.156,
+    0.025, 0.713, 0.150, -0.406, 0.881, -0.205, 0.485, 0.679, 0.152,
+    0.026, 0.710, 0.159, -0.406, 0.881, -0.205, 0.483, 0.692, 0.153,
+    0.027, 0.708, 0.169, -0.406, 0.881, -0.205, 0.479, 0.692, 0.150,
+    0.028, 0.707, 0.172, -0.406, 0.881, -0.205, 0.473, 0.689, 0.134,
+    0.028, 0.709, 0.165, -0.406, 0.881, -0.205, 0.472, 0.688, 0.127,
+    0.028, 0.711, 0.154, -0.406, 0.881, -0.205, 0.476, 0.687, 0.126,
+    0.028, 0.713, 0.145, -0.406, 0.881, -0.205, 0.479, 0.686, 0.125,
+    0.029, 0.713, 0.145, -0.406, 0.881, -0.205, 0.481, 0.686, 0.125,
+    0.031, 0.711, 0.153, -0.406, 0.881, -0.205, 0.479, 0.686, 0.126,
+    0.032, 0.708, 0.165, -0.406, 0.881, -0.205, 0.475, 0.686, 0.127,
+    0.034, 0.707, 0.171, -0.406, 0.881, -0.205, 0.471, 0.687, 0.128,
+    0.034, 0.708, 0.167, -0.406, 0.881, -0.205, 0.470, 0.688, 0.128,
+    0.035, 0.710, 0.158, -0.406, 0.881, -0.205, 0.471, 0.688, 0.128,
+    0.036, 0.711, 0.153, -0.406, 0.881, -0.205, 0.474, 0.688, 0.127,
+    0.037, 0.710, 0.155, -0.406, 0.881, -0.205, 0.477, 0.688, 0.126,
+    0.038, 0.709, 0.159, -0.406, 0.881, -0.205, 0.487, 0.688, 0.123,
+    0.039, 0.709, 0.161, -0.406, 0.881, -0.205, 0.480, 0.689, 0.126,
+    0.040, 0.708, 0.162, -0.406, 0.881, -0.205, 0.479, 0.693, 0.167,
+    0.041, 0.708, 0.163, -0.406, 0.881, -0.205, 0.485, 0.691, 0.208,
+    0.042, 0.708, 0.164, -0.406, 0.881, -0.205, 0.484, 0.691, 0.209,
+    0.043, 0.707, 0.164, -0.406, 0.881, -0.205, 0.491, 0.690, 0.207,
+    0.044, 0.707, 0.165, -0.406, 0.881, -0.205, 0.502, 0.689, 0.203,
+    0.044, 0.707, 0.166, -0.406, 0.881, -0.205, 0.510, 0.687, 0.200,
+    0.045, 0.707, 0.167, -0.406, 0.881, -0.205, 0.509, 0.687, 0.200,
+    0.045, 0.706, 0.168, -0.406, 0.881, -0.205, 0.501, 0.686, 0.203,
+    0.046, 0.706, 0.169, -0.406, 0.881, -0.205, 0.490, 0.686, 0.207,
+    0.046, 0.706, 0.170, -0.406, 0.881, -0.205, 0.483, 0.686, 0.210,
+    0.046, 0.706, 0.170, -0.406, 0.881, -0.205, 0.485, 0.685, 0.209,
+    0.046, 0.706, 0.171, -0.406, 0.881, -0.205, 0.494, 0.683, 0.206,
+    0.046, 0.706, 0.171, -0.406, 0.881, -0.205, 0.505, 0.681, 0.202,
+    0.046, 0.706, 0.171, -0.406, 0.881, -0.205, 0.508, 0.679, 0.197,
+    0.045, 0.706, 0.172, -0.406, 0.881, -0.205, 0.502, 0.679, 0.193,
+    0.045, 0.706, 0.172, -0.406, 0.881, -0.205, 0.489, 0.679, 0.191,
+    0.044, 0.706, 0.173, -0.406, 0.881, -0.205, 0.471, 0.674, 0.164,
+    0.055, 0.696, 0.177, -0.406, 0.881, -0.205, 0.458, 0.663, 0.155,
+    0.060, 0.695, 0.178, -0.406, 0.881, -0.205, 0.449, 0.649, 0.158,
+    0.070, 0.694, 0.177, -0.406, 0.881, -0.205, 0.442, 0.633, 0.160,
+    0.083, 0.692, 0.177, -0.406, 0.881, -0.205, 0.434, 0.618, 0.162,
+    0.097, 0.689, 0.178, -0.406, 0.881, -0.205, 0.424, 0.604, 0.165,
+    0.111, 0.685, 0.179, -0.406, 0.881, -0.205, 0.414, 0.593, 0.168,
+    0.120, 0.684, 0.175, -0.406, 0.881, -0.205, 0.404, 0.586, 0.171,
+    0.121, 0.686, 0.168, -0.406, 0.881, -0.205, 0.399, 0.584, 0.172,
+    0.118, 0.688, 0.161, -0.406, 0.881, -0.205, 0.398, 0.585, 0.172,
+    0.117, 0.689, 0.157, -0.406, 0.881, -0.205, 0.400, 0.585, 0.172,
+    0.119, 0.688, 0.160, -0.406, 0.881, -0.205, 0.402, 0.586, 0.171,
+    0.122, 0.686, 0.164, -0.406, 0.881, -0.205, 0.403, 0.586, 0.171,
+    0.124, 0.685, 0.164, -0.406, 0.881, -0.205, 0.403, 0.587, 0.171,
+    0.124, 0.686, 0.160, -0.406, 0.881, -0.205, 0.402, 0.587, 0.171,
+    0.124, 0.687, 0.156, -0.406, 0.881, -0.205, 0.402, 0.586, 0.171,
+    0.125, 0.688, 0.153, -0.406, 0.881, -0.205, 0.402, 0.586, 0.171,
+    0.126, 0.688, 0.152, -0.415, 0.876, -0.145, 0.402, 0.586, 0.171,
+    0.127, 0.688, 0.150, -0.415, 0.875, -0.144, 0.402, 0.585, 0.171,
+    0.128, 0.688, 0.148, -0.414, 0.875, -0.144, 0.402, 0.584, 0.171,
+    0.129, 0.688, 0.146, -0.414, 0.874, -0.144, 0.403, 0.583, 0.171,
+    0.130, 0.688, 0.144, -0.414, 0.874, -0.143, 0.403, 0.582, 0.171,
+    0.131, 0.688, 0.143, -0.414, 0.874, -0.142, 0.419, 0.584, 0.160,
+    0.131, 0.688, 0.142, -0.415, 0.874, -0.142, 0.441, 0.604, 0.145,
+    0.132, 0.687, 0.142, -0.415, 0.874, -0.141, 0.448, 0.614, 0.140,
+    0.132, 0.687, 0.142, -0.415, 0.874, -0.141, 0.461, 0.611, 0.138,
+    0.133, 0.687, 0.142, -0.416, 0.874, -0.140, 0.481, 0.605, 0.135,
+    0.133, 0.686, 0.142, -0.417, 0.874, -0.139, 0.499, 0.606, 0.132,
+    0.132, 0.687, 0.140, -0.418, 0.874, -0.139, 0.498, 0.602, 0.134,
+    0.130, 0.689, 0.138, -0.419, 0.874, -0.138, 0.443, 0.584, 0.154,
+    0.130, 0.688, 0.139, -0.420, 0.875, -0.138, 0.409, 0.580, 0.168,
+    0.132, 0.687, 0.143, -0.422, 0.875, -0.137, 0.428, 0.590, 0.155,
+    0.134, 0.685, 0.147, -0.423, 0.876, -0.137, 0.446, 0.614, 0.144,
+    0.135, 0.684, 0.149, -0.425, 0.876, -0.136, 0.451, 0.617, 0.143,
+    0.133, 0.685, 0.149, -0.427, 0.877, -0.135, 0.468, 0.612, 0.140,
+    0.130, 0.687, 0.146, -0.428, 0.877, -0.135, 0.489, 0.609, 0.138,
+    0.127, 0.689, 0.145, -0.430, 0.878, -0.134, 0.503, 0.610, 0.136,
+    0.127, 0.689, 0.146, -0.432, 0.878, -0.133, 0.483, 0.599, 0.144,
+    0.128, 0.687, 0.151, -0.433, 0.879, -0.133, 0.422, 0.588, 0.164,
+    0.130, 0.685, 0.156, -0.435, 0.879, -0.132, 0.412, 0.587, 0.166,
+    0.130, 0.685, 0.159, -0.437, 0.879, -0.131, 0.435, 0.603, 0.154,
+    0.128, 0.686, 0.158, -0.438, 0.880, -0.130, 0.447, 0.621, 0.148,
+    0.125, 0.688, 0.156, -0.440, 0.880, -0.130, 0.456, 0.619, 0.147,
+    0.123, 0.689, 0.155, -0.441, 0.880, -0.129, 0.475, 0.614, 0.144,
+    0.122, 0.689, 0.156, -0.443, 0.880, -0.128, 0.495, 0.612, 0.142,
+    0.123, 0.688, 0.161, -0.444, 0.880, -0.127, 0.503, 0.612, 0.141,
+    0.124, 0.687, 0.164, -0.445, 0.879, -0.126, 0.460, 0.594, 0.153,
+    0.123, 0.688, 0.164, -0.446, 0.879, -0.125, 0.409, 0.584, 0.169,
+    0.122, 0.688, 0.165, -0.447, 0.879, -0.124, 0.403, 0.582, 0.171,
+    0.124, 0.687, 0.169, -0.448, 0.878, -0.124, 0.407, 0.586, 0.170,
+    0.128, 0.684, 0.175, -0.449, 0.878, -0.122, 0.414, 0.594, 0.167,
+    0.133, 0.681, 0.184, -0.451, 0.877, -0.121, 0.423, 0.605, 0.164,
+    0.137, 0.678, 0.193, -0.452, 0.877, -0.119, 0.435, 0.620, 0.163,
+    0.141, 0.675, 0.200, -0.454, 0.876, -0.117, 0.449, 0.636, 0.166,
+    0.143, 0.673, 0.205, -0.456, 0.876, -0.115, 0.467, 0.652, 0.167,
+    0.144, 0.672, 0.207, -0.458, 0.875, -0.114, 0.488, 0.670, 0.157,
+    0.144, 0.673, 0.205, -0.459, 0.878, -0.111, 0.512, 0.688, 0.145,
+    0.144, 0.674, 0.201, -0.461, 0.878, -0.110, 0.537, 0.702, 0.140,
+    0.145, 0.676, 0.196, -0.462, 0.877, -0.109, 0.558, 0.709, 0.146,
+    0.145, 0.677, 0.193, -0.463, 0.877, -0.108, 0.576, 0.711, 0.160,
+    0.144, 0.678, 0.192, -0.463, 0.877, -0.108, 0.591, 0.716, 0.160,
+    0.142, 0.678, 0.195, -0.462, 0.877, -0.109, 0.609, 0.722, 0.169,
+    0.140, 0.678, 0.197, -0.462, 0.877, -0.109, 0.624, 0.726, 0.169,
+    0.138, 0.679, 0.198, -0.461, 0.878, -0.109, 0.631, 0.727, 0.158,
+    0.136, 0.680, 0.198, -0.461, 0.878, -0.110, 0.631, 0.724, 0.139,
+    0.135, 0.681, 0.196, -0.460, 0.878, -0.111, 0.629, 0.723, 0.127,
+    0.133, 0.683, 0.194, -0.459, 0.879, -0.111, 0.630, 0.724, 0.126,
+    0.130, 0.687, 0.192, -0.459, 0.879, -0.112, 0.628, 0.726, 0.117,
+    0.121, 0.695, 0.192, -0.458, 0.880, -0.113, 0.612, 0.723, 0.082,
+    0.108, 0.701, 0.192, -0.457, 0.880, -0.114, 0.606, 0.720, 0.076,
+    0.090, 0.706, 0.194, -0.457, 0.881, -0.114, 0.606, 0.720, 0.080,
+    0.071, 0.711, 0.194, -0.456, 0.881, -0.115, 0.605, 0.720, 0.084,
+    0.053, 0.715, 0.192, -0.456, 0.881, -0.116, 0.604, 0.719, 0.087,
+    0.037, 0.718, 0.189, -0.455, 0.882, -0.116, 0.603, 0.718, 0.089,
+    0.024, 0.720, 0.186, -0.455, 0.882, -0.117, 0.601, 0.716, 0.090,
+    0.015, 0.721, 0.184, -0.454, 0.882, -0.117, 0.599, 0.714, 0.089,
+    0.008, 0.721, 0.183, -0.454, 0.882, -0.117, 0.597, 0.713, 0.086,
+    0.003, 0.721, 0.184, -0.453, 0.882, -0.118, 0.596, 0.712, 0.083,
+    -0.001, 0.720, 0.184, -0.453, 0.882, -0.118, 0.596, 0.710, 0.079,
+    -0.004, 0.721, 0.183, -0.453, 0.882, -0.118, 0.596, 0.710, 0.075,
+    -0.006, 0.721, 0.181, -0.453, 0.882, -0.118, 0.597, 0.709, 0.073,
+    -0.007, 0.722, 0.179, -0.452, 0.882, -0.118, 0.599, 0.709, 0.071,
+    -0.005, 0.724, 0.175, -0.452, 0.881, -0.117, 0.602, 0.710, 0.072,
+    -0.003, 0.726, 0.171, -0.452, 0.881, -0.117, 0.604, 0.710, 0.073,
+    0.002, 0.728, 0.167, -0.452, 0.881, -0.117, 0.607, 0.711, 0.076,
+    0.006, 0.729, 0.163, -0.452, 0.880, -0.116, 0.609, 0.712, 0.079,
+    0.012, 0.731, 0.159, -0.452, 0.880, -0.116, 0.614, 0.715, 0.091,
+    0.018, 0.732, 0.155, -0.452, 0.880, -0.116, 0.650, 0.720, 0.165,
+    0.023, 0.733, 0.152, -0.452, 0.879, -0.115, 0.670, 0.713, 0.201,
+    0.028, 0.734, 0.149, -0.453, 0.879, -0.115, 0.669, 0.714, 0.201,
+    0.033, 0.734, 0.147, -0.453, 0.879, -0.115, 0.666, 0.715, 0.200,
+    0.036, 0.735, 0.146, -0.454, 0.879, -0.114, 0.663, 0.715, 0.199,
+    0.040, 0.735, 0.144, -0.454, 0.879, -0.114, 0.660, 0.715, 0.196,
+    0.044, 0.735, 0.145, -0.455, 0.879, -0.114, 0.657, 0.715, 0.194,
+    0.049, 0.734, 0.148, -0.455, 0.879, -0.114, 0.655, 0.715, 0.191,
+    0.055, 0.733, 0.152, -0.456, 0.879, -0.114, 0.654, 0.715, 0.190,
+    0.062, 0.731, 0.157, -0.457, 0.879, -0.115, 0.654, 0.715, 0.189,
+    0.069, 0.728, 0.162, -0.458, 0.880, -0.115, 0.655, 0.715, 0.190,
+    0.076, 0.724, 0.169, -0.459, 0.880, -0.115, 0.657, 0.715, 0.192,
+    0.084, 0.721, 0.175, -0.460, 0.881, -0.116, 0.660, 0.714, 0.194,
+    0.091, 0.716, 0.181, -0.461, 0.881, -0.116, 0.663, 0.714, 0.197,
+    0.098, 0.712, 0.187, -0.462, 0.882, -0.117, 0.666, 0.713, 0.199,
+    0.106, 0.707, 0.192, -0.463, 0.882, -0.117, 0.669, 0.713, 0.200,
+    0.116, 0.702, 0.193, -0.464, 0.883, -0.118, 0.671, 0.712, 0.200,
+    0.123, 0.695, 0.196, -0.465, 0.883, -0.118, 0.671, 0.711, 0.199,
+    0.127, 0.689, 0.198, -0.467, 0.884, -0.119, 0.670, 0.711, 0.196,
+    0.130, 0.684, 0.200, -0.468, 0.885, -0.119, 0.637, 0.719, 0.139,
+    0.132, 0.682, 0.200, -0.469, 0.885, -0.120, 0.616, 0.715, 0.086,
+    0.134, 0.681, 0.200, -0.471, 0.885, -0.120, 0.613, 0.714, 0.083,
+    0.135, 0.681, 0.199, -0.472, 0.886, -0.120, 0.610, 0.714, 0.081,
+    0.136, 0.681, 0.199, -0.473, 0.886, -0.120, 0.607, 0.714, 0.080,
+    0.138, 0.680, 0.198, -0.474, 0.886, -0.120, 0.605, 0.714, 0.080,
+    0.141, 0.680, 0.196, -0.475, 0.886, -0.120, 0.603, 0.715, 0.082,
+    0.144, 0.679, 0.194, -0.476, 0.886, -0.120, 0.603, 0.716, 0.085,
+    0.147, 0.679, 0.192, -0.477, 0.886, -0.119, 0.603, 0.717, 0.089,
+    0.146, 0.681, 0.187, -0.478, 0.886, -0.119, 0.604, 0.718, 0.092,
+    0.136, 0.692, 0.173, -0.479, 0.885, -0.118, 0.606, 0.720, 0.095,
+    0.117, 0.708, 0.152, -0.480, 0.885, -0.117, 0.609, 0.721, 0.097,
+    0.094, 0.725, 0.130, -0.480, 0.884, -0.117, 0.611, 0.722, 0.098,
+    0.076, 0.737, 0.113, -0.481, 0.884, -0.116, 0.616, 0.724, 0.102,
+    0.067, 0.741, 0.108, -0.482, 0.883, -0.115, 0.629, 0.728, 0.129,
+    0.068, 0.740, 0.111, -0.482, 0.882, -0.114, 0.635, 0.728, 0.136,
+    0.072, 0.736, 0.117, -0.483, 0.882, -0.113, 0.637, 0.728, 0.132,
+    0.077, 0.731, 0.124, -0.483, 0.881, -0.112, 0.639, 0.728, 0.127,
+    0.086, 0.721, 0.139, -0.484, 0.881, -0.111, 0.639, 0.727, 0.124,
+    0.116, 0.682, 0.202, -0.484, 0.880, -0.110, 0.640, 0.726, 0.122,
+    0.150, 0.619, 0.274, -0.486, 0.881, -0.112, 0.639, 0.725, 0.121,
+    0.161, 0.581, 0.321, -0.490, 0.882, -0.117, 0.638, 0.723, 0.123,
+    0.153, 0.595, 0.312, -0.496, 0.885, -0.124, 0.637, 0.721, 0.126,
+    0.124, 0.652, 0.277, -0.509, 0.887, -0.134, 0.637, 0.720, 0.130,
+    0.081, 0.716, 0.226, -0.525, 0.890, -0.144, 0.664, 0.731, 0.126,
+    0.035, 0.762, 0.170, -0.542, 0.892, -0.154, 0.710, 0.749, 0.116,
+    0.000, 0.785, 0.128, -0.556, 0.894, -0.161, 0.747, 0.759, 0.110,
+    -0.011, 0.790, 0.114, -0.563, 0.895, -0.164, 0.754, 0.766, 0.094,
+    -0.009, 0.786, 0.113, -0.564, 0.896, -0.165, 0.764, 0.770, 0.077,
+    -0.002, 0.778, 0.112, -0.565, 0.896, -0.165, 0.774, 0.772, 0.071,
+    0.006, 0.766, 0.110, -0.564, 0.897, -0.164, 0.786, 0.770, 0.075,
+    0.013, 0.749, 0.108, -0.563, 0.897, -0.164, 0.805, 0.769, 0.096,
+    0.020, 0.755, 0.107, -0.562, 0.897, -0.164, 0.823, 0.775, 0.104,
+    0.027, 0.765, 0.108, -0.561, 0.897, -0.163, 0.836, 0.779, 0.103,
+    0.034, 0.772, 0.108, -0.559, 0.897, -0.163, 0.841, 0.778, 0.091,
+    0.041, 0.779, 0.108, -0.557, 0.897, -0.162, 0.838, 0.773, 0.073,
+    0.047, 0.782, 0.108, -0.554, 0.897, -0.161, 0.837, 0.771, 0.068,
+    0.052, 0.781, 0.108, -0.552, 0.897, -0.161, 0.832, 0.770, 0.072,
+    0.056, 0.778, 0.108, -0.549, 0.896, -0.160, 0.822, 0.766, 0.079,
+    0.058, 0.772, 0.109, -0.546, 0.896, -0.159, 0.805, 0.761, 0.079,
+    0.058, 0.764, 0.110, -0.543, 0.895, -0.158, 0.770, 0.751, 0.060,
+    0.058, 0.755, 0.111, -0.540, 0.895, -0.157, 0.746, 0.741, 0.063,
+    0.056, 0.750, 0.114, -0.536, 0.894, -0.156, 0.729, 0.733, 0.071,
+    0.054, 0.755, 0.119, -0.533, 0.894, -0.155, 0.714, 0.725, 0.076,
+    0.052, 0.763, 0.125, -0.530, 0.893, -0.153, 0.704, 0.707, 0.078,
+    0.050, 0.770, 0.131, -0.527, 0.892, -0.152, 0.701, 0.668, 0.076,
+    0.048, 0.774, 0.136, -0.524, 0.891, -0.152, 0.702, 0.644, 0.072,
+    0.046, 0.776, 0.140, -0.522, 0.890, -0.151, 0.701, 0.673, 0.069,
+    0.045, 0.773, 0.143, -0.519, 0.889, -0.150, 0.696, 0.767, 0.066,
+    0.045, 0.768, 0.144, -0.517, 0.888, -0.150, 0.695, 0.806, 0.063,
+    0.047, 0.761, 0.143, -0.514, 0.888, -0.150, 0.696, 0.815, 0.062,
+    0.050, 0.754, 0.142, -0.510, 0.887, -0.150, 0.699, 0.807, 0.061,
+    0.054, 0.748, 0.139, -0.503, 0.886, -0.151, 0.702, 0.781, 0.063,
+    0.060, 0.745, 0.137, -0.495, 0.885, -0.153, 0.706, 0.737, 0.065,
+    0.067, 0.748, 0.137, -0.484, 0.884, -0.154, 0.711, 0.678, 0.067,
+    0.073, 0.751, 0.136, -0.474, 0.881, -0.157, 0.735, 0.655, 0.101,
+    0.079, 0.752, 0.136, -0.463, 0.880, -0.158, 0.762, 0.654, 0.147,
+    0.085, 0.751, 0.135, -0.453, 0.878, -0.160, 0.761, 0.664, 0.151,
+    0.088, 0.750, 0.135, -0.445, 0.877, -0.161, 0.757, 0.682, 0.152,
+    0.089, 0.749, 0.134, -0.438, 0.877, -0.161, 0.753, 0.703, 0.153,
+    0.086, 0.749, 0.134, -0.432, 0.876, -0.160, 0.749, 0.719, 0.152,
+    0.079, 0.748, 0.135, -0.429, 0.875, -0.159, 0.746, 0.725, 0.149,
+    0.071, 0.747, 0.136, -0.427, 0.875, -0.158, 0.744, 0.724, 0.146,
+    0.061, 0.746, 0.137, -0.427, 0.875, -0.157, 0.742, 0.724, 0.144,
+    0.050, 0.745, 0.139, -0.427, 0.875, -0.156, 0.738, 0.724, 0.135,
+    0.032, 0.756, 0.141, -0.427, 0.876, -0.156, 0.706, 0.724, 0.080,
+    0.019, 0.757, 0.143, -0.428, 0.877, -0.156, 0.694, 0.719, 0.053,
+    0.007, 0.758, 0.144, -0.429, 0.877, -0.156, 0.696, 0.718, 0.054,
+    -0.004, 0.759, 0.143, -0.431, 0.878, -0.156, 0.700, 0.718, 0.056,
+    -0.011, 0.759, 0.141, -0.433, 0.878, -0.156, 0.703, 0.717, 0.059,
+    -0.015, 0.759, 0.139, -0.434, 0.879, -0.155, 0.706, 0.717, 0.061,
+    -0.016, 0.759, 0.136, -0.436, 0.879, -0.155, 0.708, 0.716, 0.063,
+    -0.015, 0.758, 0.134, -0.438, 0.880, -0.154, 0.709, 0.716, 0.064,
+    -0.013, 0.757, 0.132, -0.440, 0.880, -0.153, 0.709, 0.716, 0.063,
+    -0.011, 0.756, 0.129, -0.442, 0.880, -0.152, 0.708, 0.716, 0.062,
+    -0.009, 0.756, 0.128, -0.444, 0.880, -0.151, 0.706, 0.716, 0.060,
+    -0.008, 0.758, 0.128, -0.446, 0.880, -0.150, 0.707, 0.718, 0.065,
+    -0.007, 0.760, 0.128, -0.448, 0.880, -0.149, 0.743, 0.721, 0.128,
+    -0.006, 0.761, 0.128, -0.449, 0.880, -0.148, 0.767, 0.691, 0.154,
+    -0.005, 0.763, 0.128, -0.451, 0.879, -0.146, 0.767, 0.657, 0.154,
+    -0.005, 0.763, 0.126, -0.454, 0.879, -0.142, 0.767, 0.647, 0.154,
+    -0.004, 0.764, 0.125, -0.459, 0.878, -0.137, 0.762, 0.708, 0.156,
+    -0.004, 0.763, 0.122, -0.466, 0.877, -0.132, 0.758, 0.782, 0.160,
+    -0.005, 0.762, 0.120, -0.471, 0.879, -0.126, 0.758, 0.799, 0.163,
+    -0.005, 0.761, 0.117, -0.477, 0.878, -0.122, 0.760, 0.801, 0.166,
+    -0.006, 0.759, 0.115, -0.483, 0.877, -0.118, 0.763, 0.788, 0.169,
+    -0.008, 0.759, 0.114, -0.489, 0.876, -0.115, 0.767, 0.761, 0.169,
+    -0.010, 0.760, 0.115, -0.494, 0.874, -0.112, 0.771, 0.722, 0.168,
+    -0.012, 0.761, 0.117, -0.499, 0.874, -0.110, 0.778, 0.654, 0.164,
+    -0.013, 0.762, 0.118, -0.503, 0.873, -0.109, 0.778, 0.652, 0.160,
+    -0.014, 0.763, 0.119, -0.507, 0.872, -0.107, 0.749, 0.660, 0.121,
+    -0.013, 0.763, 0.120, -0.510, 0.872, -0.107, 0.723, 0.671, 0.088,
+    -0.011, 0.763, 0.119, -0.513, 0.872, -0.107, 0.720, 0.689, 0.085,
+    -0.008, 0.763, 0.118, -0.516, 0.871, -0.107, 0.717, 0.706, 0.084,
+    -0.003, 0.762, 0.117, -0.518, 0.872, -0.107, 0.714, 0.718, 0.083,
+    0.002, 0.761, 0.115, -0.519, 0.872, -0.108, 0.712, 0.719, 0.084,
+    0.009, 0.760, 0.113, -0.519, 0.872, -0.109, 0.711, 0.718, 0.087,
+    0.015, 0.760, 0.114, -0.518, 0.873, -0.111, 0.710, 0.717, 0.091,
+    0.020, 0.761, 0.116, -0.516, 0.873, -0.113, 0.722, 0.719, 0.109,
+    0.026, 0.763, 0.118, -0.513, 0.874, -0.115, 0.745, 0.716, 0.149,
+    0.032, 0.764, 0.120, -0.511, 0.875, -0.118, 0.748, 0.715, 0.158,
+    0.036, 0.764, 0.122, -0.509, 0.875, -0.120, 0.749, 0.716, 0.160,
+    0.041, 0.764, 0.123, -0.509, 0.876, -0.121, 0.750, 0.718, 0.161
+]
+priv fn eyes_of(k: u64, t: f64) -> bloodgrip.Vec3 {
+    let i = std.num.min<u64>((std.f64.max(t, 0.0) * 24.0 + 0.5).to_u64(), 599) * 9 + 3 * k
+    bloodgrip.v3(EYES[i], EYES[i + 1], EYES[i + 2])
+}
+/// Leo, Mia, Jetplane. The kids watch him, he watches Leo; Leo turns to Mia for a moment in the first shot.
+priv fn there(t: f64) -> Vec<bloodgrip.Person> {
+    let leo = eyes_of(0, t)
+    let mia = eyes_of(1, t)
+    let jet = eyes_of(2, t)
+    [
+        bloodgrip.Person { eyes: leo, looks_at: if t > 1.3 && t < 2.28 { mia } else { jet }, tall_m: 0.86, head_m: .Some(0.27), ground_y: .Some(0.0) }
+        bloodgrip.Person { eyes: mia, looks_at: jet, tall_m: 1.04, head_m: .Some(0.26), ground_y: .Some(0.0) }
+        bloodgrip.Person { eyes: jet, looks_at: leo, tall_m: 0.95, head_m: .Some(0.5), ground_y: .Some(0.0) }
+    ]
+}
+priv fn takes(hold: str) -> Vec<bloodgrip.Take> fails { bloodgrip.Error } {
+    let out: Vec<bloodgrip.Take> = []
+    {
+        let s = bloodgrip.Shot.on(if hold == "own" { .Dolly } else { .Shoulder })
+        s.mm = 62.44
+        s.stop = 1.35
+        if hold == "walk" {
+            // She comes up with them: a wider picture first, close as he points.
+            s.mm = 45.0
+            s.mark(-0.6, bloodgrip.v3(0.95, 0.92, 4.15), bloodgrip.v3(0.030, 0.715, -0.050))
+            s.mark(3.3, bloodgrip.v3(0.30, 0.80, 2.35), bloodgrip.v3(0.0, 0.76, 0.0))
+        } else {
+            s.mark(-0.5, bloodgrip.v3(0.280, 0.800, 3.240), bloodgrip.v3(0.030, 0.715, -0.050))
+            s.mark(4.5, bloodgrip.v3(0.250, 0.800, 3.100), bloodgrip.v3(0.050, 0.715, -0.050))
+        }
+        out.push(s.take(0.0, 4.0)?)
+    }
+    {
+        let s = bloodgrip.Shot.on(if hold == "own" { .Dolly } else { .Shoulder })
+        s.mm = 50.20
+        s.stop = 1.35
+        s.mark(3.5, bloodgrip.v3(0.600, 0.500, 2.420), bloodgrip.v3(1.170, 0.450, -0.120))
+        s.mark(7.5, bloodgrip.v3(0.600, 0.500, 2.320), bloodgrip.v3(1.140, 0.450, -0.120))
+        out.push(s.take(4.0, 7.0)?)
+    }
+    {
+        let s = bloodgrip.Shot.on(if hold == "own" { .Dolly } else { .Shoulder })
+        s.mm = 74.25
+        s.stop = 1.35
+        s.mark(6.5, bloodgrip.v3(0.020, 0.960, 2.020), bloodgrip.v3(-0.375, 0.930, -0.280))
+        s.mark(11.5, bloodgrip.v3(0.020, 0.960, 1.920), bloodgrip.v3(-0.375, 0.930, -0.280))
+        out.push(s.take(7.0, 11.0)?)
+    }
+    {
+        let s = bloodgrip.Shot.on(if hold == "own" { .Dolly } else { .Shoulder })
+        s.mm = 47.67
+        s.stop = 1.35
+        s.mark(10.5, bloodgrip.v3(0.460, 0.250, 2.500), bloodgrip.v3(0.440, 0.485, 0.000))
+        s.mark(17.5, bloodgrip.v3(0.430, 0.250, 2.340), bloodgrip.v3(0.420, 0.485, 0.000))
+        out.push(s.take(11.0, 17.0)?)
+    }
+    {
+        let s = bloodgrip.Shot.on(if hold == "own" { .Dolly } else { .Shoulder })
+        s.mm = 59.06
+        s.stop = 1.35
+        s.mark(16.5, bloodgrip.v3(0.270, 0.680, 3.420), bloodgrip.v3(0.235, 0.665, -0.050))
+        s.mark(25.5, bloodgrip.v3(0.250, 0.680, 3.240), bloodgrip.v3(0.215, 0.665, -0.050))
+        out.push(s.take(17.0, 25.0)?)
+    }
+    out
+}
+pub fn main() -> u8 {
+    provide { bloodshot.FilmHost, std.tasks.PoolTasks } {
+        let params = try { bloodshot.FilmParams.parse(std.os.args())? } catch { u => return cli.report(u) }
+        try {
+            params.apply_cli_overrides()?
+            let hold = params.choice(bloodshot.ChoiceParam { name: "hold", domain: .Camera, initial: "held", choices: ["own", "held", "walk"], help: "Who holds the camera" })?
+            let .Some(opts) = params.finish()? else { return 0u8 }
+            let all = takes(hold)?
+            let edit = bloodgrip.Edit.new(16.0 / 9.0)
+            for k in all {
+                std.sys.Stdio.eprintln(k.check(60.0).text().trim())
+                edit.add(k) { t => there(t) }
+            }
+            std.sys.Stdio.eprintln("CUTS ${edit.check().text().trim()}")
+            let g = bloodshot.Geometry3D {}
+            let set = build(mut g, hold, move all)?
+            let seq = bloodshot.Seq.new()
+            seq.seek(bloodshot.ms(0000))
+            let _ = seq.beat("Puppy")
+            seq.seek(bloodshot.ms(4000))
+            let _ = seq.beat("Peek")
+            seq.seek(bloodshot.ms(7000))
+            let _ = seq.beat("Doubt")
+            seq.seek(bloodshot.ms(11000))
+            let _ = seq.beat("Sniff")
+            seq.seek(bloodshot.ms(17000))
+            let _ = seq.beat("Name")
+            seq.seek(bloodshot.ms(LENGTH_MS))
+            let film = bloodshot.Scene<Set> {
+                title: "Scene 26", duration_ns: bloodshot.ms(LENGTH_MS), rig: move set, geometry: move g
+                spec: bloodshot.CanvasSpec { fps: bloodshot.Fps(24u32), ..bloodshot.CanvasSpec.hd1080p60() }
+                tl: seq.compile_timeline()?, audio: []
+            }
+            bloodshot.run_scene_cli(film, opts)
+        } catch {
+            bloodshot.Error { detail, .. } => { std.sys.Stdio.eprintln("Scene 26: $detail"); 1u8 }
+            bloodgrip.Error { detail } => { std.sys.Stdio.eprintln("Scene 26 camera: $detail"); 1u8 }
+        }
+    }
+}

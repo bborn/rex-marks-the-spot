@@ -1,0 +1,11 @@
+Package {
+    name: "cli"
+    entry: "cli.main"
+    caps: [.Env, .Fs, .Stdio]
+    deps: [
+        Dep { name: "audio", caps: [.Fs] }
+        Dep { name: "audio.sfx", caps: [.Fs] }
+        Dep { name: "cinema", caps: [.Fs] }
+        Dep { name: "sound", caps: [.Fs] }
+    ]
+}

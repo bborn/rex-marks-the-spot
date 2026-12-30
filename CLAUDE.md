@@ -50,6 +50,24 @@ Every task should move us closer to having:
 
 ---
 
+## Current Pipeline: Free 3D Drafts First
+
+**Start in `previz/`** (guide: `previz/README.md`). A scene is made as a low-res 3D draft first: body animation, talking faces, automatic cameras, automatic sound. Standard setup for every scene.
+
+- **No paid or final renders for now.** Everything is a cheap iteration while the system improves. Bruno approves the draft of a whole scene before any video is paid for.
+- When AI video is used later, the draft is its guide. Fix faults in the draft, not in the prompt: the model copies them.
+- Draft at 640x360, 8 samples, denoised. Re-render only changed shots; `STEP=2` is enough for checking movement.
+- The camera is a still tripod by default. Move it only for a story reason.
+- No idle hops or bobbing. No stretched limbs. Nothing passes through leaves or props.
+- If the body animation changes, run `previz faces` again.
+- Check stills and motion yourself before showing a draft. Listening is up to Bruno.
+- Jetplane is about 30 inches tall sitting, top of his head around Leo's chin. This overrides the sheets.
+- Jurassic scenes: Mia and Leo wear the day clothes on their turnarounds. Leo's backpack is plain blue with an orange front pocket.
+
+The sections below about Blender and Meshy still hold for making character models. They are no longer how scenes are drafted.
+
+---
+
 ## BlenderMCP Integration
 
 This project has BlenderMCP configured for interactive 3D scene control.

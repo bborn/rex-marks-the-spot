@@ -1,0 +1,25 @@
+/// foley FRAMES CUES.json OUT.wav [CUES.json OUT.wav ...] : renders lists of sound.Cue to 48 kHz stereo float WAV
+namespace cli
+
+pub fn main() -> u8 fails { std.sys.IoError, std.Malformed, std.json.Bad } {
+    provide { std.sys.Host } {
+        let args = std.os.args()
+        if args.len() < 3 || args.len() % 2 == 0 { std.sys.Stdio.eprintln("foley FRAMES CUES.json OUT.wav ..."); return 2 }
+        let frames = std.num.parse_u64(args[0]) ?? return 2
+        let bad = 0u8
+        let i = 1u64
+        while i + 1 < args.len() {
+            let raw = std.sys.Fs.read_text(args[i])?
+            let cues = std.json.decode<Vec<sound.Cue>>(raw)?
+            {
+                for c in cues { if !sound.valid(c) { std.sys.Stdio.eprintln("invalid cue ${c.sound} in ${args[i]}"); bad = 1 } }
+                if sound.mix(cues, frames) is .Some(b) {
+                    let w = try { audio.encode_wav_f32(b)? } catch { audio.Error { .. } => { return 3 } }
+                    std.sys.Fs.write(args[i + 1], w)?
+                } else { std.sys.Stdio.eprintln("no mix for ${args[i]}"); bad = 1 }
+            }
+            i += 2
+        }
+        bad
+    }
+}

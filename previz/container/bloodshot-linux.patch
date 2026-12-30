@@ -1,0 +1,81 @@
+diff --git a/src/linux/trace/scene.c b/src/linux/trace/scene.c
+index 5ad3d10c..19b54bf7 100644
+--- a/src/linux/trace/scene.c
++++ b/src/linux/trace/scene.c
+@@ -46,8 +46,9 @@ static const char *geometry(Bank *b,Input in,const Patch *pose) {
+   if (pose && ((s[ns-3]&(MotionBit|PaintBit|GroomBit)) || !tail || last!=pose->mesh ||
+                pose->n!=nv-cut || pose->n>256*8 || s[ns-1]>512*3))
+     return "sampled pose must replace the entire final mesh";
+-  bool same=b->nv==nv && b->ni==ni && b->ns==ns && !memcmp(b->spans,s,4ull*ns) &&
+-            !memcmp(b->indices,in.i,4ull*ni) && !memcmp(b->vertices,in.v,4*cut);
++  bool topology=b->nv==nv && b->ni==ni && b->ns==ns && !memcmp(b->spans,s,4ull*ns) &&
++                !memcmp(b->indices,in.i,4ull*ni);
++  bool same=topology && !memcmp(b->vertices,in.v,4*cut);
+   if (disjoint) for (size_t k=0;k<ns-4;k+=4) {
+     uint64_t count=bank_vertices(s[k+1]);
+     if (s[k]+count>cut/8) disjoint=false;
+@@ -100,6 +101,13 @@ static const char *geometry(Bank *b,Input in,const Patch *pose) {
+     }
+     Mesh *m=next.meshes+k/4;
+     m->span=(Span){s[k],s[k+1],s[k+2],s[k+3]};
++    // A deforming neighbour must not cost this mesh its hierarchy.
++    if (topology && !(s[k+1]&GroomBit) &&
++        !memcmp(b->vertices+8ull*s[k],next.vertices+8ull*s[k],32*bank_vertices(s[k+1]))) {
++      *m=b->meshes[k/4];
++      b->meshes[k/4].tree=(Tree){0};
++      continue;
++    }
+     if (!pt_mesh(m,next.vertices+8*s[k],in.i)) goto oom;
+   }
+   clear(b);
+@@ -147,7 +155,50 @@ const char *pt_camera(const float *p) {
+ }
+ #include "scene_validate.h"
+ 
++// DynamicMesh3D records (see Blood patch3d.blood): [magic][n][flags][0], then per
++// mesh [mesh][vertices][poses][0] and its interleaved poses. Merge into a copy of
++// the bank; geometry() rebuilds only the hierarchies whose vertices changed.
++enum { PatchMultiTag=0xFFFFFFFEu, PatchMultiMagic=0x424D4431u };
++static const char *merge_dynamic(Input *in,const Patch *pose,float **owned) {
++  const float *d=pose->data;
++  uint32_t head[4];
++  if (!d || pose->n<4 || !in->v || !in->s || in->nv>UINT32_MAX) return "invalid dynamic mesh stream";
++  memcpy(head,d,sizeof head);
++  if (head[0]!=PatchMultiMagic) return "invalid dynamic mesh stream";
++  float *v=malloc(in->nv*4ull);
++  if (!v) return "cannot stage dynamic meshes";
++  memcpy(v,in->v,in->nv*4ull);
++  uint64_t at=4;
++  for (uint32_t r=0;r<head[1];r++) {
++    uint32_t rec[4];
++    if (at+4>pose->n) goto bad;
++    memcpy(rec,d+at,sizeof rec);
++    at+=4;
++    if (rec[0]>=in->ns/4) goto bad;
++    const uint32_t *s=in->s+4ull*rec[0];
++    uint64_t words=8ull*rec[1]*rec[2];
++    if ((s[1]&(PaintBit|GroomBit)) || (s[1]&CountMask)!=rec[1] || rec[2]!=((s[1]&MotionBit) ? 2u : 1u) ||
++        words>pose->n-at || 8ull*s[0]+words>in->nv) goto bad;
++    memcpy(v+8ull*s[0],d+at,words*4);
++    at+=words;
++  }
++  in->v=v;
++  *owned=v;
++  return NULL;
++bad:
++  free(v);
++  return "invalid dynamic mesh record";
++}
++static const char *prepare(Scene *s,Input in,const Patch *pose,unsigned control);
+ const char *pt_prepare(Scene *s,Input in,const Patch *pose,unsigned control) {
++  if (!pose || pose->mesh!=PatchMultiTag) return prepare(s,in,pose,control);
++  float *owned=NULL;
++  const char *err=merge_dynamic(&in,pose,&owned);
++  if (!err) err=prepare(s,in,NULL,control);
++  free(owned);
++  return err;
++}
++static const char *prepare(Scene *s,Input in,const Patch *pose,unsigned control) {
+   pt_mat_ext_reset(s);
+   pt_spheres_reset(s);
+   pt_mediums_reset(s);
