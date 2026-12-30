@@ -31,4 +31,4 @@ You don't need any paid account for `previz/`. Many scripts in `scripts/` call p
 
 ## Rights
 
-The repo has no open-source license at the moment. The screenplay, characters and film are all rights reserved.
+The code is under the [MIT license](LICENSE), and code you contribute is too. The screenplay, characters, artwork and film are not covered: they stay all rights reserved.

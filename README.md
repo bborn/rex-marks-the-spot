@@ -66,4 +66,4 @@ The result: a production pipeline where dozens of tasks can run in parallel, eac
 
 ## License
 
-All rights reserved. Screenplay by Bruno Bornsztein.
+The code is under the [MIT license](LICENSE). The screenplay, characters, artwork and film are all rights reserved. Screenplay by Bruno Bornsztein.
