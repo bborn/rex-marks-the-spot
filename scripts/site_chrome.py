@@ -5,8 +5,13 @@
 
 Run it after adding a page or changing the menu. Safe to run again and again.
 Pages with their own full-screen layout (storyboard viewers, feedback admin,
-redirects) are left alone.
+redirects) only get the stylesheet version.
+
+The version on css and js links changes when those files change. Without it,
+visitors keep an old copy for hours after a release. So run this after any
+change to docs/css or docs/js too.
 """
+import hashlib
 import re
 from pathlib import Path
 
@@ -57,9 +62,19 @@ def footer(root):
     </footer>'''
 
 
+def versioned(html):
+    def add(match):
+        version = hashlib.sha256((DOCS / match[2]).read_bytes()).hexdigest()[:8]
+        return f'{match[1]}{match[2]}?v={version}"'
+    return re.sub(r'((?:href|src)="(?:\.\./)*)((?:css|js)/[\w-]+\.(?:css|js))(?:\?v=\w+)?"', add, html)
+
+
 def main():
     for path in sorted(DOCS.rglob("*.html")):
-        html = path.read_text()
+        original = path.read_text()
+        html = versioned(original)
+        if html != original:
+            path.write_text(html)
         if '<header class="site-header">' not in html:
             continue
         rel = path.relative_to(DOCS).as_posix()
