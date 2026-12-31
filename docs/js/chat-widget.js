@@ -35,13 +35,13 @@
     const styles = document.createElement('style');
     styles.textContent = `
       .rex-chat-widget {
-        --rex-primary: #8b5cf6;
-        --rex-primary-dark: #7c3aed;
-        --rex-bg: #1a1a2e;
-        --rex-bg-light: #252542;
-        --rex-text: #e2e8f0;
-        --rex-text-muted: #94a3b8;
-        --rex-border: #3d3d5c;
+        --rex-primary: #12705f;
+        --rex-primary-dark: #0c5346;
+        --rex-bg: #14211a;
+        --rex-bg-light: #1f3126;
+        --rex-text: #e3ebcd;
+        --rex-text-muted: #a9ba8d;
+        --rex-border: #3b5142;
         position: fixed;
         bottom: 20px;
         right: 20px;
@@ -59,13 +59,13 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        box-shadow: 0 4px 20px rgba(139, 92, 246, 0.4);
+        box-shadow: 0 4px 20px rgba(23, 37, 27, 0.35);
         transition: transform 0.2s, box-shadow 0.2s;
       }
 
       .rex-chat-button:hover {
         transform: scale(1.05);
-        box-shadow: 0 6px 25px rgba(139, 92, 246, 0.5);
+        box-shadow: 0 6px 25px rgba(23, 37, 27, 0.35);
       }
 
       .rex-chat-button svg {

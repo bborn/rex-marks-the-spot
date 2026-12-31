@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>What works, and what doesn't: Fairy Dinosaur Date Night</title>
+    <meta name="description" content="The clips, the costs and the failures from making an animated movie with AI.">
+    <meta property="og:title" content="What works, and what doesn't: Fairy Dinosaur Date Night">
+    <meta property="og:description" content="The clips, the costs and the failures from making an animated movie with AI.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://rexmarksthespot.com/experiments.html">
+    <meta property="og:image" content="https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/site/2026-12/scene26.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <header class="site-header">
+        <nav class="nav-container" aria-label="Main">
+            <a href="index.html" class="logo"><span class="logo-text">Rex Marks The Spot</span></a>
+            <button class="mobile-menu-toggle" aria-label="Menu" aria-expanded="false">
+                <span></span><span></span><span></span>
+            </button>
+            <ul class="nav-links">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="tech.html">How it's made</a></li>
+                <li><a href="experiments.html" class="active" aria-current="page">What works</a></li>
+                <li><a href="characters.html">Characters</a></li>
+                <li><a href="blog/index.html">Blog</a></li>
+                <li><a href="archive.html">Archive</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main>
+        <section class="wrap band" style="padding-bottom: 0">
+            <h1>What works, and what doesn't</h1>
+            <p class="lede">Everything I've tried on this movie that taught me something, with the clips and the bills. Last updated December 31, 2026.</p>
+            <ul class="jump"><li><a href="#working">Working</a></li><li><a href="#rough">Still rough</a></li><li><a href="#dropped">Dropped</a></li><li><a href="#next">Trying next</a></li></ul>
+        </section>
+        <div class="wrap band">
+            <section class="verdict-group v-yes" id="working">
+                <h2>Working</h2>
+                <article class="trial">
+                    <div>
+                        <h3>Draft in 3D, then let AI video repaint it</h3>
+                        <p>I block the shot in simple 3D first: who stands where, who moves, what the camera sees. Then Gemini Omni repaints that clip with real-looking hair, skin and forest.</p>
+                        <p>It follows the draft closely. That's the good part and the bad part. If Leo's arm is wrong in the draft, it's wrong in the finished shot.</p>
+                        <p class="cost">About $12 for 24 seconds, counting the retakes.</p>
+                    </div>
+                    <figure><video controls playsinline preload="none" poster="https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/site/2026-12/scene26.jpg" aria-label="Leo introduces Jetplane to Mia"><source src="https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/site/2026-12/scene26.mp4" type="video/mp4"></video><figcaption>Scene 26, the first half. Five shots, voices included.</figcaption></figure>
+                </article>
+
+                <article class="trial">
+                    <div>
+                        <h3>Drafts that cost nothing</h3>
+                        <p>A 46-second draft renders on my own machine at about a second per frame. No fees. So I can be picky.</p>
+                        <p>The rule now is simple. I approve the whole scene as a free draft before paying for a single shot.</p>
+                        <p class="cost">$0.</p>
+                    </div>
+                    <figure><video controls playsinline preload="none" poster="https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/site/2026-12/draft-7.jpg" aria-label="Draft 7 of the snack scene"><source src="https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/site/2026-12/draft-7.mp4" type="video/mp4"></video><figcaption>The snack scene, draft 7.</figcaption></figure>
+                </article>
+
+                <article class="trial">
+                    <div>
+                        <h3>Faces that talk</h3>
+                        <p>Mia and Leo's 3D bodies came with frozen faces. Now both have new ones that blink, frown and mouth their lines. Watch Leo pretend the milk is fine.</p>
+                        <p>It isn't perfect. One of Leo's eyebrows is lazier than the other, and there's a faint seam by Mia's jaw.</p>
+                    </div>
+                    <figure><video controls playsinline preload="none" poster="https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/site/2026-12/leo-milk.jpg" aria-label="Leo smells the milk and says it is fine"><source src="https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/site/2026-12/leo-milk.mp4" type="video/mp4"></video><figcaption>Leo, lying about milk. Sound on.</figcaption></figure>
+                </article>
+
+                <article class="trial">
+                    <div>
+                        <h3>A script that picks the cameras</h3>
+                        <p>It tries thousands of camera positions against the animation, scores them, and picks a set that cuts together well.</p>
+                        <p>The most useful rule was the dullest one: hold still unless the story gives you a reason to move.</p>
+                    </div>
+                    <figure><video controls playsinline preload="none" poster="https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/site/2026-12/cameras.jpg" aria-label="The same moment filmed three ways"><source src="https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/site/2026-12/cameras.mp4" type="video/mp4"></video><figcaption>One moment, three cameras: fixed, on a shoulder, and walking up.</figcaption></figure>
+                </article>
+
+                <article class="trial words">
+                    <div>
+                        <h3>Sound effects from the animation</h3>
+                        <p>Another script reads the animation, finds every bite, lick and landing, and makes a matching sound at that exact frame. The forest is made from code too. No recordings.</p>
+                    </div>
+                </article>
+
+                <article class="trial">
+                    <div>
+                        <h3>A dinosaur made of code</h3>
+                        <p>Jetplane has no 3D model file. Code builds him from scratch every time, so he can't change shape between shots. For shots with only him, I may not need AI video at all.</p>
+                        <p class="cost">34 minutes to render five seconds at full quality.</p>
+                    </div>
+                    <figure><video controls playsinline preload="none" poster="https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/site/2026-12/jetplane-warp.jpg" aria-label="Jetplane pokes a time warp"><source src="https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/site/2026-12/jetplane-warp.mp4" type="video/mp4"></video><figcaption>No AI video in this one.</figcaption></figure>
+                </article>
+
+            </section>
+            <section class="verdict-group v-mid" id="rough">
+                <h2>Still rough</h2>
+                <article class="trial">
+                    <div>
+                        <h3>Arms</h3>
+                        <p>Leo's arms are short. When he had to reach Jetplane, the animation quietly stretched one. The AI video model painted the stretched arm beautifully.</p>
+                        <p>The fix was to turn his shoulders and move his body closer. A script now flags elbows that fold too far.</p>
+                    </div>
+                    <figure><div class="pairs"><img src="https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/site/2026-12/arm-long.jpg" alt="Leo reaching with an arm that is too long" loading="lazy"><img src="https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/site/2026-12/arm-long-fixed.jpg" alt="Leo leaning in with a normal arm" loading="lazy"></div><figcaption>Left: too much arm. Right: he leans in.</figcaption></figure>
+                </article>
+
+                <article class="trial">
+                    <div>
+                        <h3>Paying too early</h3>
+                        <p>I finished all seven snack shots with AI video, then noticed the bouncing and a bent arm. Both had been sitting there in the draft.</p>
+                        <p>A shot costs about 12 cents a second if it works the first time. Mine averaged 28.</p>
+                        <p class="cost">$12.71 for 46 seconds. Some of it will need redoing.</p>
+                    </div>
+                    <figure><video controls playsinline preload="none" poster="https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/site/2026-12/snack-restyled.jpg" aria-label="The snack scene finished with AI video, 46 seconds"><source src="https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/site/2026-12/snack-restyled.mp4" type="video/mp4"></video><figcaption>The paid version, made before the faces and cameras were fixed.</figcaption></figure>
+                </article>
+
+                <article class="trial">
+                    <div>
+                        <h3>Too much bouncing</h3>
+                        <p>I wanted Jetplane to seem excited, so he hopped. Ten times in one shot. It looked like a glitch.</p>
+                        <p>Now excitement is one clear move, and then he's still.</p>
+                    </div>
+                    <figure><video controls playsinline preload="none" poster="https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/site/2026-12/bounce.jpg" aria-label="Jetplane before and after the bouncing was removed"><source src="https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/site/2026-12/bounce.mp4" type="video/mp4"></video><figcaption>Draft 3 on the left. Draft 4 on the right.</figcaption></figure>
+                </article>
+
+                <article class="trial words">
+                    <div>
+                        <h3>Filters and kids</h3>
+                        <p>This is a movie about two kids in danger, and AI video models are careful about kids. Mia alone in a close-up got blocked twice. With Leo and a bottle of milk in the frame, it went through.</p>
+                        <p>I ran a proper test in August. <a href="blog/posts/where-the-filter-draws-the-line-aug-28.html">The results surprised me.</a></p>
+                    </div>
+                </article>
+
+                <article class="trial words">
+                    <div>
+                        <h3>Everything past this one scene</h3>
+                        <p>Gabe, Nina, Jenny and Ruben have approved designs but no bodies that can act in a draft. The code is wrapped around the snack scene. The voices come from earlier paid clips. A whole movie needs all three sorted out.</p>
+                    </div>
+                </article>
+
+            </section>
+            <section class="verdict-group v-no" id="dropped">
+                <h2>Dropped</h2>
+                <article class="trial">
+                    <div>
+                        <h3>A swarm of agents making a whole shot</h3>
+                        <p>I gave a group of AI agents one shot and Blender and left them alone. They got the staging right. They also gave Leo a stump for a hand and half-closed Jetplane's eyes. Their own reviewer approved it.</p>
+                        <p class="cost">75 minutes, and nearly a fifth of a week of AI quota, for seven seconds.</p>
+                    </div>
+                    <figure><video controls playsinline preload="none" poster="https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/site/2026-12/blender-swarm.jpg" aria-label="A Blender shot by AI agents above the same shot made my way"><source src="https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/site/2026-12/blender-swarm.mp4" type="video/mp4"></video><figcaption>Top: the swarm. Bottom: my draft plus AI video.</figcaption></figure>
+                </article>
+
+                <article class="trial">
+                    <div>
+                        <h3>Straight from storyboard to AI video</h3>
+                        <p>From February to May I fed storyboard pictures to video models and hoped. The clips got better and the characters mostly held. But I couldn't direct them. The model decided who moved and when.</p>
+                        <p><a href="blog/posts/thirty-seconds-of-scene-1-may-20.html">Thirty Seconds of Scene 1</a> is the best that method got.</p>
+                    </div>
+                    <figure><video controls playsinline preload="none" poster="https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/site/2026-12/scene1-may.jpg" aria-label="Scene 1, May 2026"><source src="https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/animation-tests/scene01-seedance-mitte/shots/scene-01-parents-leaving.mp4" type="video/mp4"></video><figcaption>Scene 1, May 2026.</figcaption></figure>
+                </article>
+
+                <article class="trial">
+                    <div>
+                        <h3>Repairing character skeletons by hand</h3>
+                        <p>In February I tried four ways to make Mia bend properly in Blender. Each one failed differently. Now code poses the bodies directly.</p>
+                        <p><a href="blog/posts/rigging-reality-check-feb-13.html">The full damage report.</a></p>
+                    </div>
+                    <figure><img src="https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/3d-models/characters/mia/stress-tests-v2/deep_squat_front.png" alt="An early Mia model deforming badly in a squat" loading="lazy"><figcaption>Mia attempting a squat, February 2026.</figcaption></figure>
+                </article>
+
+            </section>
+            <section class="verdict-group" id="next" style="margin-bottom: 0">
+                <h2 style="border-color: #3d7fc4">Trying next</h2>
+                <article class="trial">
+                    <div>
+                        <h3>The cave as a real 3D set</h3>
+                        <p>So far the backgrounds only work from the front. I want to build the cave hideout once, properly, and film it from anywhere.</p>
+                    </div>
+                    <figure><img src="https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/asset-bible/locations/cave.png" alt="Approved painting of the cave hideout" loading="lazy"><figcaption>The approved cave picture it has to match.</figcaption></figure>
+                </article>
+
+            </section>
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <div class="container">
+            <div class="footer-content">
+                <p class="footer-tagline">Fairy Dinosaur Date Night is a movie in progress by Bruno Bornsztein.</p>
+                <nav class="footer-nav" aria-label="Footer">
+                    <a href="about.html">About</a>
+                    <a href="https://github.com/bborn/rex-marks-the-spot">GitHub</a>
+                    <a href="https://twitter.com/rex_the_movie">Twitter/X</a>
+                    <a href="https://github.com/bborn/rex-marks-the-spot/blob/main/CONTRIBUTING.md">Help make it</a>
+                    <a href="wip.html">Every asset</a>
+                </nav>
+                <p class="footer-copyright">&copy; 2026 Bruno Bornsztein. The code is open source. The story, characters and film are not.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="js/main.js"></script>
+    <script src="js/chat-widget.js"></script>
+</body>
+</html>
