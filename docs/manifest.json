@@ -1,8 +1,8 @@
 {
-  "generated": "2026-12-31T14:26:15.941643Z",
-  "totalAssets": 1842,
+  "generated": "2026-12-31T14:30:43.121106Z",
+  "totalAssets": 1845,
   "categories": {
-    "Characters": 388,
+    "Characters": 391,
     "Other": 189,
     "Animatics": 279,
     "Storyboards": 890,
@@ -18,7 +18,7 @@
       "name": "ruben_turnaround_APPROVED.png",
       "url": "https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/characters/ruben/ruben_turnaround_APPROVED.png",
       "size": -1,
-      "modTime": "2026-12-31T14:26:15.926359953Z",
+      "modTime": "2026-12-31T14:30:43.109258210Z",
       "category": "Characters",
       "type": "image"
     },
@@ -27,7 +27,7 @@
       "name": "family-portrait.jpg",
       "url": "https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/promo/family-portrait.jpg",
       "size": -1,
-      "modTime": "2026-12-31T14:26:15.926359953Z",
+      "modTime": "2026-12-31T14:30:43.109258210Z",
       "category": "Other",
       "type": "image"
     },
@@ -36,7 +36,7 @@
       "name": "ruben-jetplane.jpg",
       "url": "https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/promo/ruben-jetplane.jpg",
       "size": -1,
-      "modTime": "2026-12-31T14:26:15.926359953Z",
+      "modTime": "2026-12-31T14:30:43.109258210Z",
       "category": "Other",
       "type": "image"
     },
@@ -45,9 +45,18 @@
       "name": "trailer-music-suno.mp3",
       "url": "https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/youtube/trailer-music-suno.mp3",
       "size": -1,
-      "modTime": "2026-12-31T14:26:15.926359953Z",
+      "modTime": "2026-12-31T14:30:43.109258210Z",
       "category": "Other",
       "type": "audio"
+    },
+    {
+      "path": "characters/gabe/gabe_tuxedo_turnaround_v2_CANDIDATE.png",
+      "name": "gabe_tuxedo_turnaround_v2_CANDIDATE.png",
+      "url": "https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/characters/gabe/gabe_tuxedo_turnaround_v2_CANDIDATE.png",
+      "size": 459749,
+      "modTime": "2026-12-31T14:27:26.181204019Z",
+      "category": "Characters",
+      "type": "image"
     },
     {
       "path": "site/2026-12/scene26.mp4",
@@ -534,6 +543,24 @@
       "modTime": "2026-09-01T03:11:07.262245421Z",
       "category": "Other",
       "type": "video"
+    },
+    {
+      "path": "asset-bible/characters/nina_evening_dress_turnaround_APPROVED.png",
+      "name": "nina_evening_dress_turnaround_APPROVED.png",
+      "url": "https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/asset-bible/characters/nina_evening_dress_turnaround_APPROVED.png",
+      "size": 1676302,
+      "modTime": "2026-09-01T03:04:54.000000000Z",
+      "category": "Characters",
+      "type": "image"
+    },
+    {
+      "path": "characters/nina/nina_evening_dress_turnaround_APPROVED.png",
+      "name": "nina_evening_dress_turnaround_APPROVED.png",
+      "url": "https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/characters/nina/nina_evening_dress_turnaround_APPROVED.png",
+      "size": 1676302,
+      "modTime": "2026-09-01T03:04:54.000000000Z",
+      "category": "Characters",
+      "type": "image"
     },
     {
       "path": "animation-tests/scene01-v5-fal/scene-01-cut.mp4",
