@@ -1,9 +1,9 @@
 {
-  "generated": "2026-12-31T12:41:40.328877Z",
-  "totalAssets": 1810,
+  "generated": "2026-12-31T14:26:15.941643Z",
+  "totalAssets": 1842,
   "categories": {
     "Characters": 388,
-    "Other": 157,
+    "Other": 189,
     "Animatics": 279,
     "Storyboards": 890,
     "Props": 20,
@@ -18,7 +18,7 @@
       "name": "ruben_turnaround_APPROVED.png",
       "url": "https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/characters/ruben/ruben_turnaround_APPROVED.png",
       "size": -1,
-      "modTime": "2026-12-31T12:41:40.317068971Z",
+      "modTime": "2026-12-31T14:26:15.926359953Z",
       "category": "Characters",
       "type": "image"
     },
@@ -27,7 +27,7 @@
       "name": "family-portrait.jpg",
       "url": "https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/promo/family-portrait.jpg",
       "size": -1,
-      "modTime": "2026-12-31T12:41:40.317068971Z",
+      "modTime": "2026-12-31T14:26:15.926359953Z",
       "category": "Other",
       "type": "image"
     },
@@ -36,7 +36,7 @@
       "name": "ruben-jetplane.jpg",
       "url": "https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/promo/ruben-jetplane.jpg",
       "size": -1,
-      "modTime": "2026-12-31T12:41:40.317068971Z",
+      "modTime": "2026-12-31T14:26:15.926359953Z",
       "category": "Other",
       "type": "image"
     },
@@ -45,9 +45,297 @@
       "name": "trailer-music-suno.mp3",
       "url": "https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/youtube/trailer-music-suno.mp3",
       "size": -1,
-      "modTime": "2026-12-31T12:41:40.317068971Z",
+      "modTime": "2026-12-31T14:26:15.926359953Z",
       "category": "Other",
       "type": "audio"
+    },
+    {
+      "path": "site/2026-12/scene26.mp4",
+      "name": "scene26.mp4",
+      "url": "https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/site/2026-12/scene26.mp4",
+      "size": 3443666,
+      "modTime": "2026-12-31T14:23:31.828695850Z",
+      "category": "Other",
+      "type": "video"
+    },
+    {
+      "path": "site/2026-12/snack-restyled.mp4",
+      "name": "snack-restyled.mp4",
+      "url": "https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/site/2026-12/snack-restyled.mp4",
+      "size": 5778676,
+      "modTime": "2026-12-31T14:23:31.819695833Z",
+      "category": "Other",
+      "type": "video"
+    },
+    {
+      "path": "site/2026-12/snack-restyled.jpg",
+      "name": "snack-restyled.jpg",
+      "url": "https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/site/2026-12/snack-restyled.jpg",
+      "size": 60564,
+      "modTime": "2026-12-31T14:23:31.698695601Z",
+      "category": "Other",
+      "type": "image"
+    },
+    {
+      "path": "site/2026-12/scene26.jpg",
+      "name": "scene26.jpg",
+      "url": "https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/site/2026-12/scene26.jpg",
+      "size": 57336,
+      "modTime": "2026-12-31T14:23:31.606695423Z",
+      "category": "Other",
+      "type": "image"
+    },
+    {
+      "path": "site/2026-12/scene1-may.jpg",
+      "name": "scene1-may.jpg",
+      "url": "https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/site/2026-12/scene1-may.jpg",
+      "size": 46166,
+      "modTime": "2026-12-31T14:23:31.561695338Z",
+      "category": "Other",
+      "type": "image"
+    },
+    {
+      "path": "site/2026-12/pair-swamp.mp4",
+      "name": "pair-swamp.mp4",
+      "url": "https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/site/2026-12/pair-swamp.mp4",
+      "size": 1402886,
+      "modTime": "2026-12-31T14:23:31.535695287Z",
+      "category": "Other",
+      "type": "video"
+    },
+    {
+      "path": "site/2026-12/scene1-mar.jpg",
+      "name": "scene1-mar.jpg",
+      "url": "https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/site/2026-12/scene1-mar.jpg",
+      "size": 69862,
+      "modTime": "2026-12-31T14:23:31.501695221Z",
+      "category": "Other",
+      "type": "image"
+    },
+    {
+      "path": "site/2026-12/pair-final.jpg",
+      "name": "pair-final.jpg",
+      "url": "https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/site/2026-12/pair-final.jpg",
+      "size": 84851,
+      "modTime": "2026-12-31T14:23:31.469695160Z",
+      "category": "Other",
+      "type": "image"
+    },
+    {
+      "path": "site/2026-12/pair-draft.jpg",
+      "name": "pair-draft.jpg",
+      "url": "https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/site/2026-12/pair-draft.jpg",
+      "size": 69565,
+      "modTime": "2026-12-31T14:23:31.417695060Z",
+      "category": "Other",
+      "type": "image"
+    },
+    {
+      "path": "site/2026-12/leo-milk.mp4",
+      "name": "leo-milk.mp4",
+      "url": "https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/site/2026-12/leo-milk.mp4",
+      "size": 793755,
+      "modTime": "2026-12-31T14:23:31.356694943Z",
+      "category": "Other",
+      "type": "video"
+    },
+    {
+      "path": "site/2026-12/draft-7.jpg",
+      "name": "draft-7.jpg",
+      "url": "https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/site/2026-12/draft-7.jpg",
+      "size": 22317,
+      "modTime": "2026-12-31T14:23:31.316694866Z",
+      "category": "Other",
+      "type": "image"
+    },
+    {
+      "path": "site/2026-12/leo-milk.jpg",
+      "name": "leo-milk.jpg",
+      "url": "https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/site/2026-12/leo-milk.jpg",
+      "size": 23388,
+      "modTime": "2026-12-31T14:23:31.292694819Z",
+      "category": "Other",
+      "type": "image"
+    },
+    {
+      "path": "site/2026-12/jetplane-warp.mp4",
+      "name": "jetplane-warp.mp4",
+      "url": "https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/site/2026-12/jetplane-warp.mp4",
+      "size": 1026493,
+      "modTime": "2026-12-31T14:23:31.255694749Z",
+      "category": "Other",
+      "type": "video"
+    },
+    {
+      "path": "site/2026-12/cave.mp4",
+      "name": "cave.mp4",
+      "url": "https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/site/2026-12/cave.mp4",
+      "size": 1469831,
+      "modTime": "2026-12-31T14:23:31.192694627Z",
+      "category": "Other",
+      "type": "video"
+    },
+    {
+      "path": "site/2026-12/draft-7.mp4",
+      "name": "draft-7.mp4",
+      "url": "https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/site/2026-12/draft-7.mp4",
+      "size": 5141566,
+      "modTime": "2026-12-31T14:23:31.165694576Z",
+      "category": "Other",
+      "type": "video"
+    },
+    {
+      "path": "site/2026-12/jetplane-warp.jpg",
+      "name": "jetplane-warp.jpg",
+      "url": "https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/site/2026-12/jetplane-warp.jpg",
+      "size": 63844,
+      "modTime": "2026-12-31T14:23:31.076694404Z",
+      "category": "Other",
+      "type": "image"
+    },
+    {
+      "path": "site/2026-12/cave.jpg",
+      "name": "cave.jpg",
+      "url": "https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/site/2026-12/cave.jpg",
+      "size": 87369,
+      "modTime": "2026-12-31T14:23:31.029694314Z",
+      "category": "Other",
+      "type": "image"
+    },
+    {
+      "path": "site/2026-12/cast-ruben.webp",
+      "name": "cast-ruben.webp",
+      "url": "https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/site/2026-12/cast-ruben.webp",
+      "size": 41170,
+      "modTime": "2026-12-31T14:23:30.899694064Z",
+      "category": "Other",
+      "type": "image"
+    },
+    {
+      "path": "site/2026-12/cast-nina.webp",
+      "name": "cast-nina.webp",
+      "url": "https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/site/2026-12/cast-nina.webp",
+      "size": 19104,
+      "modTime": "2026-12-31T14:23:30.889694045Z",
+      "category": "Other",
+      "type": "image"
+    },
+    {
+      "path": "site/2026-12/cast-leo.webp",
+      "name": "cast-leo.webp",
+      "url": "https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/site/2026-12/cast-leo.webp",
+      "size": 21276,
+      "modTime": "2026-12-31T14:23:30.876694020Z",
+      "category": "Other",
+      "type": "image"
+    },
+    {
+      "path": "site/2026-12/cast-mia.webp",
+      "name": "cast-mia.webp",
+      "url": "https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/site/2026-12/cast-mia.webp",
+      "size": 24330,
+      "modTime": "2026-12-31T14:23:30.858693985Z",
+      "category": "Other",
+      "type": "image"
+    },
+    {
+      "path": "site/2026-12/cast-jetplane.webp",
+      "name": "cast-jetplane.webp",
+      "url": "https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/site/2026-12/cast-jetplane.webp",
+      "size": 25310,
+      "modTime": "2026-12-31T14:23:30.846693962Z",
+      "category": "Other",
+      "type": "image"
+    },
+    {
+      "path": "site/2026-12/cast-jenny.webp",
+      "name": "cast-jenny.webp",
+      "url": "https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/site/2026-12/cast-jenny.webp",
+      "size": 14956,
+      "modTime": "2026-12-31T14:23:30.696693674Z",
+      "category": "Other",
+      "type": "image"
+    },
+    {
+      "path": "site/2026-12/cameras.mp4",
+      "name": "cameras.mp4",
+      "url": "https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/site/2026-12/cameras.mp4",
+      "size": 658027,
+      "modTime": "2026-12-31T14:23:30.682693647Z",
+      "category": "Other",
+      "type": "video"
+    },
+    {
+      "path": "site/2026-12/bounce.mp4",
+      "name": "bounce.mp4",
+      "url": "https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/site/2026-12/bounce.mp4",
+      "size": 815548,
+      "modTime": "2026-12-31T14:23:30.664693612Z",
+      "category": "Other",
+      "type": "video"
+    },
+    {
+      "path": "site/2026-12/cast-gabe.webp",
+      "name": "cast-gabe.webp",
+      "url": "https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/site/2026-12/cast-gabe.webp",
+      "size": 22988,
+      "modTime": "2026-12-31T14:23:30.649693583Z",
+      "category": "Other",
+      "type": "image"
+    },
+    {
+      "path": "site/2026-12/cameras.jpg",
+      "name": "cameras.jpg",
+      "url": "https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/site/2026-12/cameras.jpg",
+      "size": 71677,
+      "modTime": "2026-12-31T14:23:30.619693526Z",
+      "category": "Other",
+      "type": "image"
+    },
+    {
+      "path": "site/2026-12/blender-swarm.mp4",
+      "name": "blender-swarm.mp4",
+      "url": "https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/site/2026-12/blender-swarm.mp4",
+      "size": 792761,
+      "modTime": "2026-12-31T14:23:30.486693270Z",
+      "category": "Other",
+      "type": "video"
+    },
+    {
+      "path": "site/2026-12/arm-long-fixed.jpg",
+      "name": "arm-long-fixed.jpg",
+      "url": "https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/site/2026-12/arm-long-fixed.jpg",
+      "size": 55664,
+      "modTime": "2026-12-31T14:23:30.439693180Z",
+      "category": "Other",
+      "type": "image"
+    },
+    {
+      "path": "site/2026-12/arm-long.jpg",
+      "name": "arm-long.jpg",
+      "url": "https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/site/2026-12/arm-long.jpg",
+      "size": 64526,
+      "modTime": "2026-12-31T14:23:30.438693178Z",
+      "category": "Other",
+      "type": "image"
+    },
+    {
+      "path": "site/2026-12/blender-swarm.jpg",
+      "name": "blender-swarm.jpg",
+      "url": "https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/site/2026-12/blender-swarm.jpg",
+      "size": 54448,
+      "modTime": "2026-12-31T14:23:30.425693153Z",
+      "category": "Other",
+      "type": "image"
+    },
+    {
+      "path": "site/2026-12/bounce.jpg",
+      "name": "bounce.jpg",
+      "url": "https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/site/2026-12/bounce.jpg",
+      "size": 46919,
+      "modTime": "2026-12-31T14:23:30.423693149Z",
+      "category": "Other",
+      "type": "image"
     },
     {
       "path": "production/scene-01/scene-01-proof.mp4",
