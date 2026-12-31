@@ -2,7 +2,7 @@
 #
 # weekly-diary.sh — Auto-generate a weekly production diary blog post
 #
-# Gathers data from git commits, TaskYou tasks, and R2 asset changes,
+# Gathers data from git commits and R2 asset changes,
 # then uses Gemini to write a conversational blog post.
 #
 # USAGE:
@@ -16,7 +16,7 @@
 #   - git repo context (run from project root)
 #
 # CRON SETUP (every Friday at 6pm):
-#   0 18 * * 5 cd /home/rex/rex-marks-the-spot && GEMINI_API_KEY=your_key ./scripts/weekly-diary.sh
+#   0 18 * * 5 cd /path/to/rex-marks-the-spot && GEMINI_API_KEY=your_key ./scripts/weekly-diary.sh
 #
 # OUTPUT:
 #   - docs/blog/posts/weekly-diary-YYYY-MM-DD.html
@@ -47,11 +47,7 @@ GIT_LOG="$(cd "$PROJECT_ROOT" && git log --since="$START_DATE" --until="$END_DAT
 COMMIT_COUNT="$(echo "$GIT_LOG" | grep -c '.' || true)"
 COMMIT_COUNT="${COMMIT_COUNT:-0}"
 
-# --- 2. TaskYou completed tasks ---
-echo "  Collecting completed tasks..."
-TASK_LIST="$(ty list 2>/dev/null || echo "(TaskYou unavailable)")"
-
-# --- 3. New R2 assets (compare to cached manifest) ---
+# --- 2. New R2 assets (compare to cached manifest) ---
 echo "  Checking R2 for new assets..."
 mkdir -p "$R2_MANIFEST_DIR"
 CURRENT_MANIFEST="$R2_MANIFEST_DIR/manifest-$END_DATE.txt"
@@ -71,7 +67,7 @@ fi
 NEW_ASSET_COUNT="$(echo "$NEW_ASSETS" | grep -c '.' || true)"
 NEW_ASSET_COUNT="${NEW_ASSET_COUNT:-0}"
 
-# --- 3b. Filter media assets (.mp4 and .png) for embedding ---
+# --- 2b. Filter media assets (.mp4 and .png) for embedding ---
 MEDIA_ASSETS=""
 if [ -n "$NEW_ASSETS" ] && [ "$NEW_ASSETS" != "(rclone unavailable)" ]; then
     MEDIA_ASSETS="$(echo "$NEW_ASSETS" | grep -iE '\.(mp4|png|jpg|jpeg|webm)$' | head -30 || true)"
@@ -79,7 +75,7 @@ fi
 MEDIA_ASSET_COUNT="$(echo "$MEDIA_ASSETS" | grep -c '.' || true)"
 MEDIA_ASSET_COUNT="${MEDIA_ASSET_COUNT:-0}"
 
-# --- 4. Call Gemini to write the blog post ---
+# --- 3. Call Gemini to write the blog post ---
 echo "  Generating blog post with Gemini..."
 
 if [ -z "${GEMINI_API_KEY:-}" ]; then
@@ -119,9 +115,6 @@ Here is the raw data:
 
 ## Git Commits ($COMMIT_COUNT commits)
 $GIT_LOG
-
-## TaskYou Tasks
-$TASK_LIST
 
 ## New R2 Assets ($NEW_ASSET_COUNT new files)
 $NEW_ASSETS
@@ -164,7 +157,7 @@ BLOG_CONTENT="$(echo "$BLOG_CONTENT" | sed '/^```html$/d; /^```$/d')"
 TWEET="$(echo "$BLOG_CONTENT" | grep -i '^\s*TWEET: ' | sed 's/^[[:space:]]*TWEET: //i' | tail -1 || true)"
 POST_BODY="$(echo "$BLOG_CONTENT" | sed '/^[[:space:]]*TWEET: /Id')"
 
-# --- 5b. Replace media placeholders with HTML5 tags ---
+# --- 4. Replace media placeholders with HTML5 tags ---
 R2_URL_PREFIX="https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev"
 
 # Replace VIDEO:path|caption with full HTML5 video embed
@@ -182,7 +175,7 @@ POST_BODY="$(echo "$POST_BODY" | sed -E "s|^IMAGE:(.+)$|<div class=\"video-full\
 # Generate a title from the first line or heading
 POST_TITLE="Weekly Diary: $WEEK_LABEL"
 
-# --- 6. Write the HTML file ---
+# --- 5. Write the HTML file ---
 mkdir -p "$BLOG_DIR"
 OUTPUT_FILE="$BLOG_DIR/weekly-diary-${END_DATE}.html"
 

@@ -35,18 +35,13 @@ New images, video, audio and 3D models go to Cloudflare R2, not git.
 
 ## How We Work
 
-This isn't a typical animation project — there's no render farm full of humans. The entire production is orchestrated by AI agents managed through [TaskYou OS](https://github.com/taskyou/taskyou-os).
-
-A human director (Bruno) sets creative direction and makes final calls. A GM agent (Claude Code) breaks that vision into concrete tasks — storyboard panels, 3D models, video clips, code. Worker agents running on a Linux server pick up those tasks and execute them autonomously, producing real assets. TaskYou handles the queuing, agent sessions, and orchestration that keeps the whole thing moving.
-
-The result: a production pipeline where dozens of tasks can run in parallel, each agent working in its own isolated git worktree, pushing PRs when done.
+This isn't a typical animation project: there's no render farm full of humans. A human director (Bruno) sets creative direction and makes final calls. AI agents (Claude Code) do most of the hands-on work, from storyboards and 3D drafts to code, and send it back as pull requests for review.
 
 ## Tools & Pipeline
 
 | Tool | Role |
 |------|------|
-| [TaskYou OS](https://github.com/taskyou/taskyou-os) | Task orchestration — queuing, agent sessions, worktrees |
-| [Claude Code](https://docs.anthropic.com/en/docs/claude-code) | GM agent that coordinates work + worker agents that execute tasks |
+| [Claude Code](https://docs.anthropic.com/en/docs/claude-code) | AI agent that builds the tools and does the production work |
 | [Bloodshot](https://github.com/anomalyco/bloodshot) | Renders the 3D drafts |
 | [BloodGrip](https://github.com/IchoTolotos/bloodgrip) | Camera moves and cut checks |
 | [Bloodsynth](https://github.com/LordEmonad/bloodsynth) | Sound effects and ambience, timed from the animation |
