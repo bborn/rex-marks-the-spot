@@ -8,7 +8,7 @@
 The actual creative work of producing the animated film.
 
 **Tracks that run in parallel:**
-- **Character Design** → Turnaround sheets for all 6 characters
+- **Character Design** → Approved turnaround sheets for all seven characters (done)
 - **Sketchy Storyboards** → Scene-by-scene composition/shots
 
 **Merge point:** Clean/final storyboards once both tracks are solid.
@@ -71,7 +71,7 @@ Don't create new PRs for fixes - push to the existing branch.
 ### Small Goals First
 Get one thing perfect → Document what worked → Use as template for rest.
 
-**Current focus:** Scene 1 + all character turnarounds
+**Current focus:** the snack scene (Scene 26, second half) as a free 3D draft, to improve the system
 
 ---
 
@@ -94,19 +94,14 @@ Get one thing perfect → Document what worked → Use as template for rest.
 ## Production Pipeline (In Order)
 
 1. **Script** ✓ (complete)
-2. **Pre-production** (current phase)
-   - Character designs / turnarounds
-   - Sketchy storyboards
-   - Style guide lock-in
-3. **Production**
-   - Clean storyboards
-   - 3D models from approved designs
-   - Animation
-   - Rendering
-4. **Post-production**
-   - Compositing
-   - Sound/music
-   - Final edit
+2. **Designs** ✓ (all seven character turnarounds approved)
+3. **3D drafts** (current phase)
+   - Acting, talking faces, cameras and sound, at low resolution and no cost
+   - The director approves the draft of a whole scene
+4. **Finished picture** (later)
+   - Restyle approved drafts with AI video
+5. **Post-production**
+   - Music, final sound and edit
 
 ---
 

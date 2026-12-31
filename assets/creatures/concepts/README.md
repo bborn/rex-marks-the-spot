@@ -49,7 +49,7 @@ Magical nighttime creatures that add wonder to the prehistoric world.
 ## Usage Notes
 
 These concepts can be used as:
-1. Reference for 3D model generation (Tripo AI, Meshy, Hyper3D Rodin)
+1. Reference for 3D model generation
 2. Background characters in storyboards
 3. Visual development for the Jurassic world scenes
 

@@ -64,32 +64,7 @@ Every task should move us closer to having:
 - Jetplane is about 30 inches tall sitting, top of his head around Leo's chin. This overrides the sheets.
 - Jurassic scenes: Mia and Leo wear the day clothes on their turnarounds. Leo's backpack is plain blue with an orange front pocket.
 
-The sections below about Blender and Meshy still hold for making character models. They are no longer how scenes are drafted.
-
 ---
-
-## BlenderMCP Integration
-
-This project has BlenderMCP configured for interactive 3D scene control.
-
-### Before Using Blender Tools
-
-Before using any Blender MCP tools, ensure the Blender server is running:
-
-1. **On a machine with display**: Open Blender, go to View3D > Sidebar > BlenderMCP, click "Connect to MCP server"
-
-2. **On headless server**: Run `./scripts/start_blender_mcp.sh` (requires Xvfb installed)
-
-### Available MCP Tools
-
-When the BlenderMCP server is running, you can use tools like:
-- `get_blender_scene_info` - Get information about the current scene
-- `create_object` - Create new 3D objects
-- `modify_object` - Modify existing objects
-- `set_material` - Set materials on objects
-- `execute_blender_code` - Execute arbitrary Blender Python code
-- `get_polyhaven_assets` - Browse Poly Haven assets
-- `download_polyhaven_asset` - Download assets from Poly Haven
 
 ## Project Context
 
@@ -110,76 +85,12 @@ All seven characters have locked turnarounds on R2 at `r2:rex-assets/characters/
 - Jurassic swamp/jungle
 - Cave hideout
 
-## 3D Character Pipeline (PROVEN - Feb 2025)
+## 3D Character Models
 
-**DO NOT** manually rig characters. DO NOT use Auto-Rig Pro, Rigify, or Mixamo for rigging.
-Use Meshy's auto-rig — it produces clean deformation that survives FBX export to Blender.
-
-### The Pipeline
-
-1. **Generate 2D turnaround** — concept art showing character from front/side/back
-2. **Meshy image-to-3D** — upload turnaround to https://www.meshy.ai, generate 3D model
-3. **Meshy auto-rig** — apply Meshy's built-in rigging (biped). This produces good vertex weights.
-4. **Apply animation in Meshy** — pick from 500+ preset animations or use custom
-5. **Export FBX from Meshy** — download with "Skin" option (bakes animation + mesh)
-6. **Import FBX into Blender**:
-   ```python
-   bpy.ops.import_scene.fbx(
-       filepath="path/to/file.fbx",
-       use_anim=True,
-       ignore_leaf_bones=False,
-       automatic_bone_orientation=True,
-   )
-   ```
-7. **Re-apply textures in Blender** — FBX from Meshy comes with 0 materials; download PBR textures separately from Meshy and apply them in Blender
-
-### What We Tried That DIDN'T Work
-
-- **Auto-Rig Pro from scratch**: Destroyed mesh detail, head detached, limbs disappeared
-- **Auto-Rig Pro hybrid** (Meshy rig + ARP cleanup): Shirt stretching, cylinder limbs
-- **Rigify**: Poor weight painting on stylized characters
-- **Mixamo**: Limited bone count, bad deformation on non-humanoid proportions
-
-The core issue: re-rigging AI-generated meshes produces terrible vertex weights.
-Meshy's auto-rig does a much better job because it understands the mesh it generated.
-
-### Approved Character Turnarounds
-
-- **Mia (original)**: `r2:rex-assets/characters/mia/mia_turnaround_APPROVED.png` — curly hair, most faithful to character design
-- **Mia (animation-friendly)**: `r2:rex-assets/characters/mia/mia_turnaround_APPROVED_ALT.png` — simple wavy ponytail, no front wisps, best for 3D/animation
-
-Use the ALT version for 3D model generation in Meshy. The original curly hair creates mesh artifacts (stray skin-colored geometry near the ears).
-
-### Meshy Best Practices for Input Images
-
-- Resolution: at least 1040x1040
-- Plain white background, well-lit, no dramatic shadows
-- A-pose (arms at 30-45 degrees from body)
-- Avoid individual hair strands, wisps, or fine curly details — they create mesh artifacts
-- Hair should be solid sculpted volumes, not individual strands
-
-### Textures
-
-FBX exports from Meshy include PBR texture PNGs (diffuse, normal, roughness, metallic) when downloaded WITHOUT rigging. Rigged FBX downloads may not include textures — download the static model separately to get the texture files, then apply them in Blender.
-
-### Known Issues / TODOs
-
-- **Custom animations**: For poses not in Meshy's library, need to figure out workflow
-- **Multiple characters in scene**: Need to test importing multiple rigged FBX files
-
-### Meshy FBX Import Details (for reference)
-
-- Model comes in as 1 mesh + 1 armature (24 bones, 22 vertex groups)
-- Walk cycle: ~30 frames, ~249 animation channels
-- Bone names: Hips, Spine, Spine01, Spine02, LeftArm, RightArm, etc. (standard biped)
-
----
-
-## Rendering Pipeline
-
-- **Interactive development**: Use BlenderMCP for scene building
-- **Production rendering**: Use headless Blender with Python scripts in `scripts/`
-- **Validation**: Rendered images can be analyzed for scene validation
+- The drafts use existing Mia and Leo body models from R2, downloaded by `previz/setup.sh`. Our own code in `previz/body/` and `previz/face/` poses them and gives them talking faces. Jetplane is built entirely in code (`previz/body/s26_jet.py`).
+- Gabe, Nina, Jenny and Ruben have approved turnarounds but no body in the draft pipeline yet. How to make theirs is undecided, so ask Bruno before choosing or paying for a tool.
+- Mia has two approved turnarounds: `mia_turnaround_APPROVED.png` (curly hair, most faithful to the design) and `mia_turnaround_APPROVED_ALT.png` (simple wavy ponytail, easier in 3D). Both are in `r2:rex-assets/characters/mia/`.
+- The Blender scripts and guides in `scripts/`, `docs/workflows/` and `documentation/` are from the earlier approach. Don't use them for new scenes.
 
 ---
 

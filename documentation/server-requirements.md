@@ -1,5 +1,7 @@
 # Server Requirements
 
+> **Older approach.** We no longer make scenes this way. The current pipeline is in [`previz/`](../previz/README.md).
+
 To run the "Fairy Dinosaur Date Night" production pipeline, the following software must be installed on the host machine (e.g., Hetzner instance).
 
 ## Core Requirements

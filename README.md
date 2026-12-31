@@ -47,15 +47,14 @@ This isn't a typical animation project: there's no render farm full of humans. A
 | [Bloodsynth](https://github.com/LordEmonad/bloodsynth) | Sound effects and ambience, timed from the animation |
 | [ICT-FaceKit](https://github.com/USC-ICT/ICT-FaceKit) | Face shapes behind the talking faces |
 | Gemini | Image generation (storyboards, concept art, visual assets) |
-| [Meshy](https://www.meshy.ai) | 3D model generation and auto-rigging from 2D concept art |
 | Gemini Omni | Restyles approved drafts into finished-looking video (tests only so far) |
-| [Blender 4.x](https://www.blender.org) | Earlier 3D scenes and model work |
 | [Cloudflare R2](https://www.cloudflare.com/developer-platform/r2/) | Asset storage (images, video, 3D models — kept out of git) |
 
 ## Characters
 
 - **Gabe & Nina** - The parents
 - **Mia & Leo** - The kid protagonists  
+- **Jenny** - The teenage babysitter
 - **Ruben** - Fairy godfather
 - **Jetplane** - Color-farting dinosaur companion
 

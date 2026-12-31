@@ -1,5 +1,7 @@
 # BlenderMCP Workflow Examples
 
+> **Older approach.** We no longer make scenes this way. The current pipeline is in [`previz/`](../previz/README.md).
+
 This document provides example workflows for using BlenderMCP with Claude to create 3D scenes for "Fairy Dinosaur Date Night".
 
 ## Prerequisites

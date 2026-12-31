@@ -1,5 +1,7 @@
 # Tripo AI Research Report
 
+> **Older approach.** We no longer make scenes this way. The current pipeline is in [`previz/`](../../previz/README.md).
+
 **Date:** February 2026
 **Purpose:** Evaluate Tripo AI as primary tool for animation-ready 3D character models
 **Project:** Fairy Dinosaur Date Night

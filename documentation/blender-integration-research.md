@@ -1,5 +1,7 @@
 # Blender + LLM Integration Research
 
+> **Older approach.** We no longer make scenes this way. The current pipeline is in [`previz/`](../previz/README.md).
+
 ## Executive Summary
 
 Claude can effectively control Blender through multiple pathways, with the **BlenderMCP** server being the most mature solution. Headless rendering is fully supported via command line. A vision feedback loop is achievable using Claude's multimodal capabilities.
