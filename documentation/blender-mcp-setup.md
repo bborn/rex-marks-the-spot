@@ -1,5 +1,7 @@
 # BlenderMCP Setup Guide
 
+> **Older approach.** We no longer make scenes this way. The current pipeline is in [`previz/`](../previz/README.md).
+
 This guide documents how to set up and use BlenderMCP for interactive Blender control via Claude.
 
 ## Overview

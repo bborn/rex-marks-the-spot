@@ -1,5 +1,7 @@
 # Blender Scene Assembly Workflow
 
+> **Older approach.** We no longer make scenes this way. The current pipeline is in [`previz/`](../../previz/README.md).
+
 This document describes the workflow for assembling production scenes in Blender for the "Fairy Dinosaur Date Night" animated movie.
 
 ## Overview
@@ -236,7 +238,7 @@ bpy.context.scene.cycles.device = 'GPU'
 
 ## Next Steps
 
-1. Replace placeholder characters with AI-generated models from Tripo/Meshy/Rodin
+1. Replace placeholder characters with AI-generated models
 2. Add environment geometry (walls, furniture, props)
 3. Set up camera animation for each shot
 4. Add character animations

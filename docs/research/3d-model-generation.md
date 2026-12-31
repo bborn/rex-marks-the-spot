@@ -1,5 +1,7 @@
 # AI-Powered 3D Model Generation Research
 
+> **Older approach.** We no longer make scenes this way. The current pipeline is in [`previz/`](../../previz/README.md).
+
 **Date:** February 2026
 **Purpose:** Find pipeline for APPEALING, animation-ready 3D characters for "Fairy Dinosaur Date Night"
 

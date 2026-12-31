@@ -1,5 +1,7 @@
 # VFX Production Guide - Fairy Dinosaur Date Night
 
+> **Older approach.** The Blender setups below are not how we work now. The looks and timing notes still help. The current pipeline is in [`previz/`](../../previz/README.md).
+
 ## Overview
 
 This guide documents the visual effects required for the film, covering the four primary magic effect categories. Each section includes color specifications, Blender shader setups, and animation guidelines.

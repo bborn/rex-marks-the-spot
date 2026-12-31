@@ -1,5 +1,7 @@
 # Blender Automation Pipeline Guide
 
+> **Older approach.** We no longer make scenes this way. The current pipeline is in [`previz/`](../previz/README.md).
+
 This document describes the LLM-controlled Blender automation pipeline for the "Fairy Dinosaur Date Night" animated movie project.
 
 ## Overview

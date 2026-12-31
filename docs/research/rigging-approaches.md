@@ -1,5 +1,7 @@
 # Rigging Approaches for AI-Generated Characters
 
+> **Older approach.** We no longer make scenes this way. The current pipeline is in [`previz/`](../../previz/README.md).
+
 ## Context
 
 Our Pixar-style characters (Mia, Leo, Gabe, Nina, Ruben, Jetplane) are generated via AI tools (Meshy, Tripo, Hyper3D Rodin). The current Meshy auto-rig approach produces unacceptable results - catastrophic hair distortion, mesh stretching, and other artifacts during animation. This document evaluates alternatives.

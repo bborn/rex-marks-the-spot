@@ -1,5 +1,7 @@
 # Character Rigging & Validation Workflow
 
+> **Older approach.** We no longer make scenes this way. The current pipeline is in [`previz/`](../../previz/README.md).
+
 Repeatable process for rigging AI-generated characters to production quality.
 Used for: Mia, Leo, Gabe, Nina, Ruben, Jetplane.
 
@@ -20,7 +22,7 @@ The key insight: **automated QA cannot catch rigging problems**. A human must vi
 - Blender 3.6+ installed
 - Auto-Rig Pro ($40, Blender Market) - OR - AccuRIG 2 (free, Windows/Mac)
 - Rigging Review App running: `cd scripts/rigging-review-app && ./start.sh`
-- Character mesh (FBX/GLB from Tripo/Meshy/Rodin)
+- Character mesh (FBX/GLB from an AI model generator)
 
 ---
 
