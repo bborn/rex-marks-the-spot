@@ -1,11 +1,11 @@
 {
-  "generated": "2026-12-31T14:30:43.121106Z",
-  "totalAssets": 1845,
+  "generated": "2026-12-31T18:12:35.383807Z",
+  "totalAssets": 1884,
   "categories": {
-    "Characters": 391,
-    "Other": 189,
+    "Characters": 401,
+    "Other": 207,
+    "Storyboards": 901,
     "Animatics": 279,
-    "Storyboards": 890,
     "Props": 20,
     "Branding": 10,
     "Environments": 51,
@@ -18,7 +18,7 @@
       "name": "ruben_turnaround_APPROVED.png",
       "url": "https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/characters/ruben/ruben_turnaround_APPROVED.png",
       "size": -1,
-      "modTime": "2026-12-31T14:30:43.109258210Z",
+      "modTime": "2026-12-31T18:12:35.370617201Z",
       "category": "Characters",
       "type": "image"
     },
@@ -27,7 +27,7 @@
       "name": "family-portrait.jpg",
       "url": "https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/promo/family-portrait.jpg",
       "size": -1,
-      "modTime": "2026-12-31T14:30:43.109258210Z",
+      "modTime": "2026-12-31T18:12:35.370617201Z",
       "category": "Other",
       "type": "image"
     },
@@ -36,7 +36,7 @@
       "name": "ruben-jetplane.jpg",
       "url": "https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/promo/ruben-jetplane.jpg",
       "size": -1,
-      "modTime": "2026-12-31T14:30:43.109258210Z",
+      "modTime": "2026-12-31T18:12:35.370617201Z",
       "category": "Other",
       "type": "image"
     },
@@ -45,9 +45,360 @@
       "name": "trailer-music-suno.mp3",
       "url": "https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/youtube/trailer-music-suno.mp3",
       "size": -1,
-      "modTime": "2026-12-31T14:30:43.109258210Z",
+      "modTime": "2026-12-31T18:12:35.370617201Z",
       "category": "Other",
       "type": "audio"
+    },
+    {
+      "path": "previews/scene01-pilot-v2/key_1G.jpg",
+      "name": "key_1G.jpg",
+      "url": "https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/previews/scene01-pilot-v2/key_1G.jpg",
+      "size": 172573,
+      "modTime": "2026-12-31T17:56:30.271344626Z",
+      "category": "Other",
+      "type": "image"
+    },
+    {
+      "path": "previews/scene01-pilot-v2/key_1A.jpg",
+      "name": "key_1A.jpg",
+      "url": "https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/previews/scene01-pilot-v2/key_1A.jpg",
+      "size": 173249,
+      "modTime": "2026-12-31T17:56:30.252748747Z",
+      "category": "Other",
+      "type": "image"
+    },
+    {
+      "path": "previews/scene01-pilot-v2/sketch_1G.jpg",
+      "name": "sketch_1G.jpg",
+      "url": "https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/previews/scene01-pilot-v2/sketch_1G.jpg",
+      "size": 33648,
+      "modTime": "2026-12-31T17:56:30.229369629Z",
+      "category": "Other",
+      "type": "image"
+    },
+    {
+      "path": "previews/scene01-pilot-v2/guide_v2_1G.mp4",
+      "name": "guide_v2_1G.mp4",
+      "url": "https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/previews/scene01-pilot-v2/guide_v2_1G.mp4",
+      "size": 19581,
+      "modTime": "2026-12-31T17:56:30.220845972Z",
+      "category": "Other",
+      "type": "video"
+    },
+    {
+      "path": "previews/scene01-pilot-v2/v1_1G.mp4",
+      "name": "v1_1G.mp4",
+      "url": "https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/previews/scene01-pilot-v2/v1_1G.mp4",
+      "size": 366928,
+      "modTime": "2026-12-31T17:56:30.124749987Z",
+      "category": "Other",
+      "type": "video"
+    },
+    {
+      "path": "previews/scene01-pilot-v2/v2_1G.mp4",
+      "name": "v2_1G.mp4",
+      "url": "https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/previews/scene01-pilot-v2/v2_1G.mp4",
+      "size": 252732,
+      "modTime": "2026-12-31T17:56:29.936096351Z",
+      "category": "Other",
+      "type": "video"
+    },
+    {
+      "path": "previews/scene01-pilot-v2/sketch_1A.jpg",
+      "name": "sketch_1A.jpg",
+      "url": "https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/previews/scene01-pilot-v2/sketch_1A.jpg",
+      "size": 33650,
+      "modTime": "2026-12-31T17:56:29.793113422Z",
+      "category": "Other",
+      "type": "image"
+    },
+    {
+      "path": "previews/scene01-pilot-v2/guide_v2_1A.mp4",
+      "name": "guide_v2_1A.mp4",
+      "url": "https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/previews/scene01-pilot-v2/guide_v2_1A.mp4",
+      "size": 18637,
+      "modTime": "2026-12-31T17:56:29.784474100Z",
+      "category": "Other",
+      "type": "video"
+    },
+    {
+      "path": "previews/scene01-pilot-v2/v1_1A.mp4",
+      "name": "v1_1A.mp4",
+      "url": "https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/previews/scene01-pilot-v2/v1_1A.mp4",
+      "size": 204715,
+      "modTime": "2026-12-31T17:56:29.685999974Z",
+      "category": "Other",
+      "type": "video"
+    },
+    {
+      "path": "previews/scene01-pilot-v2/v2_1A.mp4",
+      "name": "v2_1A.mp4",
+      "url": "https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/previews/scene01-pilot-v2/v2_1A.mp4",
+      "size": 249910,
+      "modTime": "2026-12-31T17:56:29.525889400Z",
+      "category": "Other",
+      "type": "video"
+    },
+    {
+      "path": "asset-bible/characters/leo_pj_turnaround_APPROVED.png",
+      "name": "leo_pj_turnaround_APPROVED.png",
+      "url": "https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/asset-bible/characters/leo_pj_turnaround_APPROVED.png",
+      "size": 941552,
+      "modTime": "2026-12-31T17:24:22.637456681Z",
+      "category": "Characters",
+      "type": "image"
+    },
+    {
+      "path": "characters/leo/leo_pj_turnaround_APPROVED.png",
+      "name": "leo_pj_turnaround_APPROVED.png",
+      "url": "https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/characters/leo/leo_pj_turnaround_APPROVED.png",
+      "size": 941552,
+      "modTime": "2026-12-31T17:24:22.637456681Z",
+      "category": "Characters",
+      "type": "image"
+    },
+    {
+      "path": "characters/leo/leo_pj_turnaround_CANDIDATE.png",
+      "name": "leo_pj_turnaround_CANDIDATE.png",
+      "url": "https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/characters/leo/leo_pj_turnaround_CANDIDATE.png",
+      "size": 941552,
+      "modTime": "2026-12-31T17:24:22.637456681Z",
+      "category": "Characters",
+      "type": "image"
+    },
+    {
+      "path": "asset-bible/characters/mia_pj_turnaround_APPROVED.png",
+      "name": "mia_pj_turnaround_APPROVED.png",
+      "url": "https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/asset-bible/characters/mia_pj_turnaround_APPROVED.png",
+      "size": 1702892,
+      "modTime": "2026-12-31T17:24:22.635323075Z",
+      "category": "Characters",
+      "type": "image"
+    },
+    {
+      "path": "characters/mia/mia_pj_turnaround_APPROVED.png",
+      "name": "mia_pj_turnaround_APPROVED.png",
+      "url": "https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/characters/mia/mia_pj_turnaround_APPROVED.png",
+      "size": 1702892,
+      "modTime": "2026-12-31T17:24:22.635323075Z",
+      "category": "Characters",
+      "type": "image"
+    },
+    {
+      "path": "characters/mia/mia_pj_turnaround_CANDIDATE.png",
+      "name": "mia_pj_turnaround_CANDIDATE.png",
+      "url": "https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/characters/mia/mia_pj_turnaround_CANDIDATE.png",
+      "size": 1702892,
+      "modTime": "2026-12-31T17:24:22.635323075Z",
+      "category": "Characters",
+      "type": "image"
+    },
+    {
+      "path": "characters/leo/rejected/leo_evening_turnaround_REJECTED.png",
+      "name": "leo_evening_turnaround_REJECTED.png",
+      "url": "https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/characters/leo/rejected/leo_evening_turnaround_REJECTED.png",
+      "size": 544898,
+      "modTime": "2026-12-31T17:15:16.050689902Z",
+      "category": "Characters",
+      "type": "image"
+    },
+    {
+      "path": "characters/mia/rejected/mia_evening_turnaround_REJECTED.png",
+      "name": "mia_evening_turnaround_REJECTED.png",
+      "url": "https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/characters/mia/rejected/mia_evening_turnaround_REJECTED.png",
+      "size": 564547,
+      "modTime": "2026-12-31T17:15:16.047402723Z",
+      "category": "Characters",
+      "type": "image"
+    },
+    {
+      "path": "previews/scene01-pilot/key_1A.jpg",
+      "name": "key_1A.jpg",
+      "url": "https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/previews/scene01-pilot/key_1A.jpg",
+      "size": 44874,
+      "modTime": "2026-12-31T17:09:06.209422268Z",
+      "category": "Other",
+      "type": "image"
+    },
+    {
+      "path": "previews/scene01-pilot/clay_1A.mp4",
+      "name": "clay_1A.mp4",
+      "url": "https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/previews/scene01-pilot/clay_1A.mp4",
+      "size": 29756,
+      "modTime": "2026-12-31T17:09:06.209212854Z",
+      "category": "Other",
+      "type": "video"
+    },
+    {
+      "path": "previews/scene01-pilot/key_1G.jpg",
+      "name": "key_1G.jpg",
+      "url": "https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/previews/scene01-pilot/key_1G.jpg",
+      "size": 36800,
+      "modTime": "2026-12-31T17:09:06.208957273Z",
+      "category": "Other",
+      "type": "image"
+    },
+    {
+      "path": "previews/scene01-pilot/clay_1G.mp4",
+      "name": "clay_1G.mp4",
+      "url": "https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/previews/scene01-pilot/clay_1G.mp4",
+      "size": 86353,
+      "modTime": "2026-12-31T17:09:06.208658900Z",
+      "category": "Other",
+      "type": "video"
+    },
+    {
+      "path": "previews/scene01-pilot/result_1G.mp4",
+      "name": "result_1G.mp4",
+      "url": "https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/previews/scene01-pilot/result_1G.mp4",
+      "size": 348374,
+      "modTime": "2026-12-31T17:09:06.208391194Z",
+      "category": "Other",
+      "type": "video"
+    },
+    {
+      "path": "previews/scene01-pilot/result_1A.mp4",
+      "name": "result_1A.mp4",
+      "url": "https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/previews/scene01-pilot/result_1A.mp4",
+      "size": 183853,
+      "modTime": "2026-12-31T17:09:06.207973032Z",
+      "category": "Other",
+      "type": "video"
+    },
+    {
+      "path": "previews/scene01-pilot/sketch_1G.jpg",
+      "name": "sketch_1G.jpg",
+      "url": "https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/previews/scene01-pilot/sketch_1G.jpg",
+      "size": 33648,
+      "modTime": "2026-12-31T17:09:06.207422995Z",
+      "category": "Other",
+      "type": "image"
+    },
+    {
+      "path": "previews/scene01-pilot/sketch_1A.jpg",
+      "name": "sketch_1A.jpg",
+      "url": "https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/previews/scene01-pilot/sketch_1A.jpg",
+      "size": 33650,
+      "modTime": "2026-12-31T17:09:06.206825084Z",
+      "category": "Other",
+      "type": "image"
+    },
+    {
+      "path": "storyboards/v5/scene-01/scene-01-S12.png",
+      "name": "scene-01-S12.png",
+      "url": "https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/storyboards/v5/scene-01/scene-01-S12.png",
+      "size": 942865,
+      "modTime": "2026-12-31T14:48:02.267976584Z",
+      "category": "Storyboards",
+      "type": "image"
+    },
+    {
+      "path": "storyboards/v5/scene-01/scene-01-S11.png",
+      "name": "scene-01-S11.png",
+      "url": "https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/storyboards/v5/scene-01/scene-01-S11.png",
+      "size": 2498921,
+      "modTime": "2026-12-31T14:48:02.265836186Z",
+      "category": "Storyboards",
+      "type": "image"
+    },
+    {
+      "path": "storyboards/v5/scene-01/scene-01-S10.png",
+      "name": "scene-01-S10.png",
+      "url": "https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/storyboards/v5/scene-01/scene-01-S10.png",
+      "size": 2477280,
+      "modTime": "2026-12-31T14:48:02.261349598Z",
+      "category": "Storyboards",
+      "type": "image"
+    },
+    {
+      "path": "storyboards/v5/scene-01/scene-01-S6.png",
+      "name": "scene-01-S6.png",
+      "url": "https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/storyboards/v5/scene-01/scene-01-S6.png",
+      "size": 2513246,
+      "modTime": "2026-12-31T14:48:02.258013876Z",
+      "category": "Storyboards",
+      "type": "image"
+    },
+    {
+      "path": "storyboards/v5/scene-01/scene-01-S5.png",
+      "name": "scene-01-S5.png",
+      "url": "https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/storyboards/v5/scene-01/scene-01-S5.png",
+      "size": 2425369,
+      "modTime": "2026-12-31T14:48:02.253385539Z",
+      "category": "Storyboards",
+      "type": "image"
+    },
+    {
+      "path": "storyboards/v5/scene-01/scene-01-S4.png",
+      "name": "scene-01-S4.png",
+      "url": "https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/storyboards/v5/scene-01/scene-01-S4.png",
+      "size": 2505231,
+      "modTime": "2026-12-31T14:48:02.249962026Z",
+      "category": "Storyboards",
+      "type": "image"
+    },
+    {
+      "path": "storyboards/v5/scene-01/scene-01-S2.png",
+      "name": "scene-01-S2.png",
+      "url": "https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/storyboards/v5/scene-01/scene-01-S2.png",
+      "size": 2167582,
+      "modTime": "2026-12-31T14:48:02.245428023Z",
+      "category": "Storyboards",
+      "type": "image"
+    },
+    {
+      "path": "storyboards/v5/scene-01/scene-01-1I-S8.png",
+      "name": "scene-01-1I-S8.png",
+      "url": "https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/storyboards/v5/scene-01/scene-01-1I-S8.png",
+      "size": 2489767,
+      "modTime": "2026-12-31T14:48:02.242157092Z",
+      "category": "Storyboards",
+      "type": "image"
+    },
+    {
+      "path": "storyboards/v5/scene-01/scene-01-1C-S3.png",
+      "name": "scene-01-1C-S3.png",
+      "url": "https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/storyboards/v5/scene-01/scene-01-1C-S3.png",
+      "size": 2496562,
+      "modTime": "2026-12-31T14:48:02.237317965Z",
+      "category": "Storyboards",
+      "type": "image"
+    },
+    {
+      "path": "storyboards/v5/scene-01/scene-01-1B-S7.png",
+      "name": "scene-01-1B-S7.png",
+      "url": "https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/storyboards/v5/scene-01/scene-01-1B-S7.png",
+      "size": 2487232,
+      "modTime": "2026-12-31T14:48:02.233862119Z",
+      "category": "Storyboards",
+      "type": "image"
+    },
+    {
+      "path": "storyboards/v5/scene-01/scene-01-1A-S1-hero.png",
+      "name": "scene-01-1A-S1-hero.png",
+      "url": "https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/storyboards/v5/scene-01/scene-01-1A-S1-hero.png",
+      "size": 2454975,
+      "modTime": "2026-12-31T14:48:02.228767453Z",
+      "category": "Storyboards",
+      "type": "image"
+    },
+    {
+      "path": "asset-bible/characters/gabe_tuxedo_turnaround_APPROVED.png",
+      "name": "gabe_tuxedo_turnaround_APPROVED.png",
+      "url": "https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/asset-bible/characters/gabe_tuxedo_turnaround_APPROVED.png",
+      "size": 459749,
+      "modTime": "2026-12-31T14:27:33.937152042Z",
+      "category": "Characters",
+      "type": "image"
+    },
+    {
+      "path": "characters/gabe/gabe_tuxedo_turnaround_APPROVED.png",
+      "name": "gabe_tuxedo_turnaround_APPROVED.png",
+      "url": "https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/characters/gabe/gabe_tuxedo_turnaround_APPROVED.png",
+      "size": 459749,
+      "modTime": "2026-12-31T14:27:33.937152042Z",
+      "category": "Characters",
+      "type": "image"
     },
     {
       "path": "characters/gabe/gabe_tuxedo_turnaround_v2_CANDIDATE.png",
