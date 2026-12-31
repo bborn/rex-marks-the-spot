@@ -88,10 +88,7 @@ The project includes `.mcp.json` which configures the blender-mcp server:
   "mcpServers": {
     "blender": {
       "command": "uvx",
-      "args": ["blender-mcp"],
-      "env": {
-        "PATH": "/home/rex/.local/bin:/usr/local/bin:/usr/bin:/bin"
-      }
+      "args": ["blender-mcp"]
     }
   }
 }
@@ -218,10 +215,7 @@ In `.mcp.json`:
   "mcpServers": {
     "blender": {
       "command": "uvx",
-      "args": ["blender-mcp"],
-      "env": {
-        "PATH": "..."
-      }
+      "args": ["blender-mcp"]
     }
   }
 }

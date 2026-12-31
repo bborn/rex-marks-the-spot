@@ -34,7 +34,7 @@ Building an audience and incorporating their input.
 
 ## Task Types
 
-Use these prefixes in task titles to indicate workflow type:
+Use these prefixes in PR and task titles to indicate workflow type:
 
 | Prefix | Purpose | Human Review Required |
 |--------|---------|----------------------|
@@ -84,17 +84,10 @@ Get one thing perfect → Document what worked → Use as template for rest.
 - Community engagement decisions
 - Quality gate for all creative output
 
-### Assistant Director (Claude on Bruno's machine)
-- Coordinates agents and monitors progress
-- Escalates decisions to Bruno
-- Can approve routine/mechanical tasks
-- Keeps things moving
-
-### Remote Agents (TaskYou workers)
-- Execute individual tasks
-- Report back via PRs and status updates
-- Flag blockers and questions
+### AI Agents (Claude)
+- Do the work on a branch and open a PR
 - Follow approved designs/templates
+- Bring blockers, questions and creative decisions to Bruno
 
 ---
 
@@ -127,7 +120,7 @@ Get one thing perfect → Document what worked → Use as template for rest.
 
 **R2 Public URL:** `https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev`
 
-Upload command (from remote server):
+Upload command (needs `rclone` set up with an `r2:` remote):
 ```bash
 rclone copy <local-path> r2:rex-assets/<r2-path>
 ```

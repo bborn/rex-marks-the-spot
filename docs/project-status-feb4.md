@@ -16,7 +16,6 @@
 - LLM chat widget on all pages
 - Storyboard viewer with panel feedback system (just merged PR #51)
 - QA validation system for AI-generated assets
-- TaskYou remote queue for agent coordination
 - Media gallery for production assets
 
 ### Open PRs (need review)
