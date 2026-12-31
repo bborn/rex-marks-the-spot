@@ -3,12 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Work in Progress - Rex Marks The Spot</title>
+    <title>Every asset - Rex Marks The Spot</title>
     <meta name="description" content="See what's currently being worked on for Fairy Dinosaur Date Night.">
     <link rel="stylesheet" href="css/style.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
         .wip-stats {
             display: flex;
@@ -17,20 +17,20 @@
             margin-bottom: 2rem;
         }
         .stat-card {
-            background: var(--card-bg, #1a1a2e);
+            background: var(--card-bg, #dbe5c1);
             border-radius: 8px;
             padding: 1rem 1.5rem;
-            border: 1px solid var(--border-color, #2a2a4e);
+            border: 1px solid var(--border-color, #d3dfb6);
             min-width: 120px;
         }
         .stat-card .number {
             font-size: 2rem;
             font-weight: 700;
-            color: var(--accent-color, #6c63ff);
+            color: var(--accent-color, #12705f);
         }
         .stat-card .label {
             font-size: 0.85rem;
-            color: var(--text-muted, #888);
+            color: var(--text-muted, #47583f);
         }
         .category-filter {
             display: flex;
@@ -39,8 +39,8 @@
             margin-bottom: 2rem;
         }
         .filter-btn {
-            background: var(--card-bg, #1a1a2e);
-            border: 1px solid var(--border-color, #2a2a4e);
+            background: var(--card-bg, #dbe5c1);
+            border: 1px solid var(--border-color, #d3dfb6);
             border-radius: 20px;
             padding: 0.5rem 1rem;
             color: var(--text-color, #fff);
@@ -49,8 +49,8 @@
             transition: all 0.2s;
         }
         .filter-btn:hover, .filter-btn.active {
-            background: var(--accent-color, #6c63ff);
-            border-color: var(--accent-color, #6c63ff);
+            background: var(--accent-color, #12705f);
+            border-color: var(--accent-color, #12705f);
         }
         .filter-btn .count {
             opacity: 0.7;
@@ -62,16 +62,16 @@
             margin-bottom: 1rem;
         }
         .view-toggle button {
-            background: var(--card-bg, #1a1a2e);
-            border: 1px solid var(--border-color, #2a2a4e);
+            background: var(--card-bg, #dbe5c1);
+            border: 1px solid var(--border-color, #d3dfb6);
             border-radius: 6px;
             padding: 0.5rem 1rem;
             color: var(--text-color, #fff);
             cursor: pointer;
         }
         .view-toggle button.active {
-            background: var(--accent-color, #6c63ff);
-            border-color: var(--accent-color, #6c63ff);
+            background: var(--accent-color, #12705f);
+            border-color: var(--accent-color, #12705f);
         }
         .asset-grid {
             display: grid;
@@ -82,10 +82,10 @@
             grid-template-columns: 1fr;
         }
         .asset-card {
-            background: var(--card-bg, #1a1a2e);
+            background: var(--card-bg, #dbe5c1);
             border-radius: 12px;
             overflow: hidden;
-            border: 1px solid var(--border-color, #2a2a4e);
+            border: 1px solid var(--border-color, #d3dfb6);
             transition: transform 0.2s, box-shadow 0.2s;
         }
         .asset-card:hover {
@@ -135,17 +135,17 @@
             text-decoration: none;
         }
         .asset-info h3 a:hover {
-            color: var(--accent-color, #6c63ff);
+            color: var(--accent-color, #12705f);
         }
         .asset-meta {
             display: flex;
             flex-wrap: wrap;
             gap: 0.5rem;
             font-size: 0.8rem;
-            color: var(--text-muted, #888);
+            color: var(--text-muted, #47583f);
         }
         .asset-meta .category {
-            background: var(--accent-color, #6c63ff);
+            background: var(--accent-color, #12705f);
             color: white;
             padding: 0.15rem 0.5rem;
             border-radius: 4px;
@@ -167,7 +167,7 @@
         .loading {
             text-align: center;
             padding: 4rem;
-            color: var(--text-muted, #888);
+            color: var(--text-muted, #47583f);
         }
         .error-message {
             text-align: center;
@@ -177,7 +177,7 @@
         .last-updated {
             text-align: right;
             font-size: 0.85rem;
-            color: var(--text-muted, #888);
+            color: var(--text-muted, #47583f);
             margin-bottom: 1rem;
         }
         .lightbox {
@@ -231,8 +231,8 @@
             flex-wrap: wrap;
         }
         .pagination button {
-            background: var(--card-bg, #1a1a2e);
-            border: 1px solid var(--border-color, #2a2a4e);
+            background: var(--card-bg, #dbe5c1);
+            border: 1px solid var(--border-color, #d3dfb6);
             border-radius: 6px;
             padding: 0.5rem 1rem;
             color: var(--text-color, #fff);
@@ -241,19 +241,19 @@
             transition: all 0.2s;
         }
         .pagination button:hover:not(:disabled) {
-            background: var(--accent-color, #6c63ff);
-            border-color: var(--accent-color, #6c63ff);
+            background: var(--accent-color, #12705f);
+            border-color: var(--accent-color, #12705f);
         }
         .pagination button.active {
-            background: var(--accent-color, #6c63ff);
-            border-color: var(--accent-color, #6c63ff);
+            background: var(--accent-color, #12705f);
+            border-color: var(--accent-color, #12705f);
         }
         .pagination button:disabled {
             opacity: 0.4;
             cursor: not-allowed;
         }
         .pagination .page-info {
-            color: var(--text-muted, #888);
+            color: var(--text-muted, #47583f);
             font-size: 0.85rem;
             padding: 0 0.5rem;
         }
@@ -274,22 +274,18 @@
 </head>
 <body>
     <header class="site-header">
-        <nav class="nav-container">
-            <a href="index.html" class="logo">
-                <span class="logo-icon">🦖</span>
-                <span class="logo-text">Rex Marks The Spot</span>
-            </a>
-            <button class="mobile-menu-toggle" aria-label="Toggle menu">
-                <span></span>
-                <span></span>
-                <span></span>
+        <nav class="nav-container" aria-label="Main">
+            <a href="index.html" class="logo"><span class="logo-text">Rex Marks The Spot</span></a>
+            <button class="mobile-menu-toggle" aria-label="Menu" aria-expanded="false">
+                <span></span><span></span><span></span>
             </button>
             <ul class="nav-links">
                 <li><a href="index.html">Home</a></li>
-                <li><a href="production.html">Production</a></li>
+                <li><a href="tech.html">How it's made</a></li>
+                <li><a href="experiments.html">What works</a></li>
+                <li><a href="characters.html">Characters</a></li>
                 <li><a href="blog/index.html">Blog</a></li>
-                <li><a href="about.html">About</a></li>
-                <li><a href="wip.html" class="active">WIP</a></li>
+                <li><a href="archive.html">Archive</a></li>
             </ul>
         </nav>
     </header>
@@ -297,14 +293,14 @@
     <main>
         <section class="page-header">
             <div class="container">
-                <h1>Work in Progress</h1>
-                <p>Live feed of all assets being created for Fairy Dinosaur Date Night. Everything from finished pieces to experiments and failures.</p>
+                <h1>Every asset</h1>
+                <p>Every file made for the movie so far. Finished pieces, experiments and failures, all in one pile.</p>
             </div>
         </section>
 
         <section class="container">
             <div id="wip-content" class="loading">
-                Loading assets from R2...
+                Loading the pile...
             </div>
         </section>
     </main>
@@ -312,18 +308,15 @@
     <footer class="site-footer">
         <div class="container">
             <div class="footer-content">
-                <div class="footer-brand">
-                    <span class="logo-icon">🦖</span>
-                    <span>Rex Marks The Spot</span>
-                </div>
-                <p class="footer-tagline">Making a movie with AI. We'll see how it goes.</p>
-                <nav class="footer-nav">
-                    <a href="index.html">Home</a>
-                    <a href="production.html">Production</a>
-                    <a href="blog/index.html">Blog</a>
+                <p class="footer-tagline">Fairy Dinosaur Date Night is a movie in progress by Bruno Bornsztein.</p>
+                <nav class="footer-nav" aria-label="Footer">
                     <a href="about.html">About</a>
+                    <a href="https://github.com/bborn/rex-marks-the-spot">GitHub</a>
+                    <a href="https://twitter.com/rex_the_movie">Twitter/X</a>
+                    <a href="https://github.com/bborn/rex-marks-the-spot/blob/main/CONTRIBUTING.md">Help make it</a>
+                    <a href="wip.html">Every asset</a>
                 </nav>
-                <p class="footer-copyright">&copy; 2026 Rex Marks The Spot. Made with creativity and AI assistance.</p>
+                <p class="footer-copyright">&copy; 2026 Bruno Bornsztein. The code is open source. The story, characters and film are not.</p>
             </div>
         </div>
     </footer>

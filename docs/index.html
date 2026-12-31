@@ -3,246 +3,136 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Rex Marks The Spot - AI Filmmaking Journey</title>
-    <meta name="description" content="Follow our journey creating 'Fairy Dinosaur Date Night' - an animated film made with AI-assisted tools and traditional storytelling.">
+    <title>Fairy Dinosaur Date Night: a movie in progress</title>
+    <meta name="description" content="Two kids, a depressed fairy godfather and a dinosaur who farts in colors. I am making the movie with AI, and showing what works and what does not.">
+    <meta property="og:title" content="Fairy Dinosaur Date Night: a movie in progress">
+    <meta property="og:description" content="Two kids, a depressed fairy godfather and a dinosaur who farts in colors. I am making the movie with AI, and showing what works and what does not.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://rexmarksthespot.com/">
+    <meta property="og:image" content="https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/site/2026-12/pair-final.jpg">
+    <meta name="twitter:card" content="summary_large_image">
     <link rel="stylesheet" href="css/style.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 </head>
 <body>
     <header class="site-header">
-        <nav class="nav-container">
-            <a href="index.html" class="logo">
-                <span class="logo-icon">🦖</span>
-                <span class="logo-text">Rex Marks The Spot</span>
-            </a>
-            <button class="mobile-menu-toggle" aria-label="Toggle menu">
-                <span></span>
-                <span></span>
-                <span></span>
+        <nav class="nav-container" aria-label="Main">
+            <a href="index.html" class="logo"><span class="logo-text">Rex Marks The Spot</span></a>
+            <button class="mobile-menu-toggle" aria-label="Menu" aria-expanded="false">
+                <span></span><span></span><span></span>
             </button>
             <ul class="nav-links">
-                <li><a href="index.html" class="active">Home</a></li>
-                <li><a href="production.html">Production</a></li>
+                <li><a href="index.html" class="active" aria-current="page">Home</a></li>
+                <li><a href="tech.html">How it's made</a></li>
+                <li><a href="experiments.html">What works</a></li>
+                <li><a href="characters.html">Characters</a></li>
                 <li><a href="blog/index.html">Blog</a></li>
-                <li><a href="about.html">About</a></li>
-                <li><a href="links.html">Links</a></li>
-                <li><a href="wip.html">WIP</a></li>
+                <li><a href="archive.html">Archive</a></li>
             </ul>
         </nav>
     </header>
 
     <main>
-        <!-- Hero Section -->
-        <section class="hero">
-            <div class="hero-content">
-                <span class="hero-tag">A Movie Made With AI (and Stubbornness)</span>
-                <h1>Fairy Dinosaur Date Night</h1>
-                <p class="hero-subtitle">Two siblings. A depressed fairy godfather. A color-farting dinosaur. And parents stuck in the Jurassic era.</p>
-                <p class="hero-description">I wrote this screenplay years ago and never made it. Now I'm trying to produce it using AI tools and whatever works. Whether it'll be any good is TBD.</p>
-                <div class="hero-cta">
-                    <a href="https://github.com/bborn/rex-marks-the-spot/blob/main/screenplay/Fairy%20Dinosaur%20Date%20Night.md" class="btn btn-primary" target="_blank" rel="noopener">Read the Script</a>
-                    <a href="blog/index.html" class="btn btn-secondary">Read the Blog</a>
-                    <a href="behind-the-scenes.html" class="btn btn-secondary">How We're Making It</a>
-                </div>
-            </div>
-            <div class="hero-visual">
-                <img src="https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/promo/family-portrait.jpg"
-                     alt="The family: Gabe, Nina, Mia, Leo, and Jetplane the dinosaur"
-                     class="hero-image"
-                     loading="eager">
-            </div>
+        <section class="wrap title-row">
+            <h1>Fairy Dinosaur Date Night</h1>
+            <p class="lede">I wrote a movie about two kids, a depressed fairy godfather and a dinosaur who farts in colors. Now I'm making it with AI. Drag the rainbow to see how a shot gets made.</p>
         </section>
+        <div class="wipe" data-video="https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/site/2026-12/pair-swamp.mp4">
+            <img class="wipe-final" src="https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/site/2026-12/pair-final.jpg" alt="Mia, Jetplane the dinosaur and Leo in a misty Jurassic swamp, finished with AI video">
+            <img class="wipe-draft" src="https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/site/2026-12/pair-draft.jpg" alt="The same moment as a simpler 3D draft">
+            <input type="range" min="0" max="100" value="50" step="0.5" aria-label="Slide between the 3D draft and the finished look">
+            <span class="wipe-line"></span>
+            <span class="wipe-tag l">My 3D draft</span>
+            <span class="wipe-tag r">Finished with AI video</span>
+            <button class="wipe-toggle" type="button">Play</button>
+        </div>
+        <div class="wrap under-film">
+            <p>The left side is code: characters, camera and light, drawn on a computer I own. The right side is the same shot after an AI video model repainted it.</p>
+            <a class="btn btn-primary" href="tech.html">See how it's made</a>
+        </div>
 
-        <!-- Progress Tracker -->
-        <section class="progress-section">
-            <div class="container">
-                <h2>Production Progress</h2>
-                <p class="section-subtitle">Where we are in bringing this story to life</p>
-
-                <div class="progress-tracker">
-                    <div class="progress-item completed">
-                        <div class="progress-icon">✓</div>
-                        <div class="progress-details">
-                            <h3><a href="https://github.com/bborn/rex-marks-the-spot/blob/main/screenplay/Fairy%20Dinosaur%20Date%20Night.md" target="_blank" rel="noopener" style="color: inherit; text-decoration: underline;">Screenplay</a></h3>
-                            <p>Complete first draft — <a href="https://github.com/bborn/rex-marks-the-spot/blob/main/screenplay/Fairy%20Dinosaur%20Date%20Night.md" target="_blank" rel="noopener">read it</a></p>
-                        </div>
-                        <div class="progress-bar">
-                            <div class="progress-fill" style="width: 100%"></div>
-                        </div>
-                        <span class="progress-percent">100%</span>
-                    </div>
-
-                    <div class="progress-item completed">
-                        <div class="progress-icon">✓</div>
-                        <div class="progress-details">
-                            <h3>Scene Breakdown</h3>
-                            <p>Text-based shot lists & descriptions</p>
-                        </div>
-                        <div class="progress-bar">
-                            <div class="progress-fill" style="width: 100%"></div>
-                        </div>
-                        <span class="progress-percent">100%</span>
-                    </div>
-
-                    <div class="progress-item in-progress">
-                        <div class="progress-icon">◐</div>
-                        <div class="progress-details">
-                            <h3>3D Draft Pipeline</h3>
-                            <p>Free low-res drafts with acting, faces, cameras and sound</p>
-                        </div>
-                        <div class="progress-bar">
-                            <div class="progress-fill" style="width: 25%"></div>
-                        </div>
-                        <span class="progress-percent">25%</span>
-                    </div>
-
-                    <div class="progress-item in-progress">
-                        <div class="progress-icon">◐</div>
-                        <div class="progress-details">
-                            <h3>Character Design</h3>
-                            <p>All seven designs approved, three acting in 3D drafts</p>
-                        </div>
-                        <div class="progress-bar">
-                            <div class="progress-fill" style="width: 43%"></div>
-                        </div>
-                        <span class="progress-percent">43%</span>
-                    </div>
-
-                    <div class="progress-item in-progress">
-                        <div class="progress-icon">◐</div>
-                        <div class="progress-details">
-                            <h3>Visual Storyboards</h3>
-                            <p>AI-generated storyboard panels</p>
-                        </div>
-                        <div class="progress-bar">
-                            <div class="progress-fill" style="width: 70%"></div>
-                        </div>
-                        <span class="progress-percent">70%</span>
-                    </div>
-
-                    <div class="progress-item in-progress">
-                        <div class="progress-icon">◐</div>
-                        <div class="progress-details">
-                            <h3>Animation</h3>
-                            <p>Drafting the snack scene: seven shots, 46 seconds</p>
-                        </div>
-                        <div class="progress-bar">
-                            <div class="progress-fill" style="width: 5%"></div>
-                        </div>
-                        <span class="progress-percent">5%</span>
-                    </div>
+        <section class="band">
+            <div class="wrap beside">
+                <figure>
+                    <video controls playsinline preload="none" poster="https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/site/2026-12/draft-7.jpg" aria-label="Draft 7 of the snack scene, 46 seconds, with sound"><source src="https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/site/2026-12/draft-7.mp4" type="video/mp4"></video>
+                    <figcaption>Draft 7 of the snack scene. 46 seconds, with sound.</figcaption>
+                </figure>
+                <div>
+                    <h2>Right now: one scene, seventh draft</h2>
+                    <p>Leo has a backpack full of old snacks. Jetplane is hungry. It's 46 seconds long and I've redrafted it seven times.</p>
+                    <p>It's meant to look rough. A draft costs nothing to redo, so this is where the acting, the faces, the cameras and the sound get worked out. I'm not paying for finished shots until the drafts are good.</p>
+                    <p>Next up: the cave hideout, built as a real 3D set.</p>
                 </div>
             </div>
         </section>
 
-        <!-- About the Project -->
-        <section class="about-section">
-            <div class="container">
-                <div class="about-grid">
-                    <div class="about-content">
-                        <h2>What Is This?</h2>
-                        <p>I wrote the screenplay for <strong>Fairy Dinosaur Date Night</strong> back in 2018. It sat in a drawer because making an animated film is, you know, really hard. Then AI tools started getting interesting, and I thought: what if I actually tried to make this thing?</p>
-                        <p>The story follows Mia and Leo, two siblings whose parents accidentally get transported to the Jurassic era during a date night gone wrong. Their only hope? A depressed fairy godfather named Ruben and his magical companion Jetplane — a dinosaur with a very unusual talent.</p>
-                        <h3>The Real Deal</h3>
-                        <ul>
-                            <li><strong>I'm showing the actual work:</strong> What actually happens, including the parts that don't work</li>
-                            <li><strong>AI does some of the heavy lifting:</strong> But every creative decision still goes through a human</li>
-                            <li><strong>It's a side project:</strong> No deadlines, no investors, just curiosity</li>
-                            <li><strong>Yes, there's a farting dinosaur:</strong> His name is Jetplane. He farts in colors. I don't know what to tell you.</li>
-                        </ul>
-                    </div>
-                    <div class="about-feature-image">
-                        <img src="https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/promo/ruben-jetplane.jpg"
-                             alt="Ruben the fairy godfather with his magical companion Jetplane"
-                             class="feature-image"
-                             loading="lazy">
-                        <p class="image-caption">Ruben and Jetplane: An unlikely duo on a rescue mission</p>
-                    </div>
-                    <div class="about-sidebar">
-                        <div class="info-card">
-                            <h4>Quick Facts</h4>
-                            <dl>
-                                <dt>Project Type</dt>
-                                <dd>Animated Short Film</dd>
-                                <dt>Runtime Target</dt>
-                                <dd>15-20 minutes</dd>
-                                <dt>Tools</dt>
-                                <dd>Bloodshot, Python, Claude AI</dd>
-                                <dt>Status</dt>
-                                <dd>Pre-production</dd>
-                            </dl>
-                        </div>
-                    </div>
+        <section class="band night">
+            <div class="wrap">
+                <h2>Other shots so far</h2>
+                <div class="reel">
+                    <figure><video controls playsinline preload="none" poster="https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/site/2026-12/scene26.jpg" aria-label="Leo introduces Jetplane to Mia, 24 seconds, with sound"><source src="https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/site/2026-12/scene26.mp4" type="video/mp4"></video><figcaption>Leo introduces Jetplane. Five shots with voices, finished with AI video.</figcaption></figure>
+                    <figure><video controls playsinline preload="none" poster="https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/site/2026-12/cave.jpg" aria-label="Gabe and Nina meet a T. rex in a cave"><source src="https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/site/2026-12/cave.mp4" type="video/mp4"></video><figcaption>Gabe and Nina have a problem. Finished with AI video.</figcaption></figure>
+                    <figure><video controls playsinline preload="none" poster="https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/site/2026-12/jetplane-warp.jpg" aria-label="Jetplane pokes a time warp"><source src="https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/site/2026-12/jetplane-warp.mp4" type="video/mp4"></video><figcaption>Jetplane pokes a time warp. All code, no AI video.</figcaption></figure>
                 </div>
             </div>
         </section>
 
-        <!-- Latest Posts Preview -->
-        <section class="latest-posts">
-            <div class="container">
-                <div class="section-header">
-                    <h2>Latest from the Blog</h2>
-                    <a href="blog/index.html" class="view-all">View All Posts →</a>
+        <section class="band">
+            <div class="wrap">
+                <h2>How it's going, honestly</h2>
+                <div class="verdicts">
+                    <div class="v-yes"><h3>Working</h3><ul>
+                        <li>Drafting in 3D, then letting AI video repaint it</li>
+                        <li>Faces that talk, blink and wince</li>
+                        <li>Sound effects timed from the animation</li>
+                        <li>Characters who stay themselves between shots</li></ul></div>
+                    <div class="v-mid"><h3>Still rough</h3><ul>
+                        <li>Arms. It's always the arms</li>
+                        <li>Four of the seven characters can't act yet</li>
+                        <li>Everything is built around one scene</li>
+                        <li>AI video filters get nervous about kids</li></ul></div>
+                    <div class="v-no"><h3>Dropped</h3><ul>
+                        <li>Going straight from storyboard to AI video</li>
+                        <li>Leaving a whole shot to a swarm of AI agents</li>
+                        <li>Fixing broken character skeletons by hand</li></ul></div>
                 </div>
-
-                <div class="posts-grid">
-                    <article class="post-card">
-                        <div class="post-meta">
-                            <span class="post-category">Production</span>
-                            <time datetime="2026-02-17">Feb 17, 2026</time>
-                        </div>
-                        <h3><a href="blog/posts/animation-landscape-feb-17.html">How Do You Make Her Act?</a></h3>
-                        <p>Mia can walk now. But walking isn't acting. We spent the day researching how to actually animate scenes for a movie, and discovered the answer might be in my living room.</p>
-                        <a href="blog/posts/animation-landscape-feb-17.html" class="read-more">Read More →</a>
-                    </article>
-
-                    <article class="post-card">
-                        <div class="post-meta">
-                            <span class="post-category">Production</span>
-                            <time datetime="2026-02-16">Feb 16, 2026</time>
-                        </div>
-                        <h3><a href="blog/posts/mia-walks-feb-16.html">She Walks</a></h3>
-                        <p>Three days after our rigging disaster, Mia finally moves. The answer was embarrassingly simple: stop fighting the tools and let Meshy do everything.</p>
-                        <a href="blog/posts/mia-walks-feb-16.html" class="read-more">Read More →</a>
-                    </article>
-
-                    <article class="post-card">
-                        <div class="post-meta">
-                            <span class="post-category">Production</span>
-                            <time datetime="2026-02-13">Feb 13, 2026</time>
-                        </div>
-                        <h3><a href="blog/posts/rigging-reality-check-feb-13.html">Rigging Reality Check</a></h3>
-                        <p>We spent all day trying to rig Mia for animation. Four different approaches. Four different flavors of failure. Here's what happened.</p>
-                        <a href="blog/posts/rigging-reality-check-feb-13.html" class="read-more">Read More →</a>
-                    </article>
-
-                    <article class="post-card">
-                        <div class="post-meta">
-                            <span class="post-category">Production</span>
-                            <time datetime="2026-02-06">Feb 6, 2026</time>
-                        </div>
-                        <h3><a href="blog/posts/ugly-cute-and-character-consistency-feb-6.html">In Praise of Ugly-Cute: Designing a Dinosaur Nobody Asked For</a></h3>
-                        <p>Jetplane gets his look through three rounds of fighting AI's desire to make things pretty. Plus: four character designs locked and a breakthrough in keeping characters consistent across storyboard panels.</p>
-                        <a href="blog/posts/ugly-cute-and-character-consistency-feb-6.html" class="read-more">Read More →</a>
-                    </article>
-                </div>
+                <p style="margin-top: 2rem"><a class="btn btn-secondary" href="experiments.html">See the clips, costs and failures</a></p>
             </div>
         </section>
 
-        <!-- Newsletter / Follow -->
-        <section class="follow-section">
-            <div class="container">
-                <div class="follow-content">
-                    <h2>Follow Along</h2>
-                    <p>I'm making this in the open because that's more fun than doing it alone. If you're curious about AI filmmaking — or just want to see if this actually turns into a real movie — the repo has everything.</p>
-                    <div class="follow-cta">
-                        <a href="https://github.com/bborn/rex-marks-the-spot" class="btn btn-primary" target="_blank" rel="noopener">
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg>
-                            View on GitHub
-                        </a>
-                    </div>
+        <section class="band" style="background: var(--color-bg-secondary)">
+            <div class="wrap">
+                <h2>The story</h2>
+                <p class="lede">Gabe and Nina leave for date night and drive through a time warp into the Jurassic. Their kids have to go get them. Help comes from Ruben, a fairy godfather who isn't doing great, and Jetplane, whose gift turns out to matter.</p>
+                <ul class="cast">
+                    <li><img src="https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/site/2026-12/cast-gabe.webp" alt="Gabe: a man in glasses and a plaid shirt" style="max-height: 330px" loading="lazy"><b>Gabe</b><span>Dad. Trapped in the Jurassic.</span></li>
+                    <li><img src="https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/site/2026-12/cast-nina.webp" alt="Nina: a woman with auburn hair and a maroon sweater" style="max-height: 315px" loading="lazy"><b>Nina</b><span>Mom. Also trapped in the Jurassic.</span></li>
+                    <li><img src="https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/site/2026-12/cast-jenny.webp" alt="Jenny: a teenager in a coral hoodie looking at her phone" style="max-height: 300px" loading="lazy"><b>Jenny</b><span>The babysitter. Mostly on her phone.</span></li>
+                    <li><img src="https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/site/2026-12/cast-ruben.webp" alt="Ruben: an older man with purple wings, holding a mop" style="max-height: 285px" loading="lazy"><b>Ruben</b><span>Fairy godfather. Depressed.</span></li>
+                    <li><img src="https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/site/2026-12/cast-mia.webp" alt="Mia: a girl with curly dark hair and a pink star T-shirt" style="max-height: 235px" loading="lazy"><b>Mia</b><span>Eight. In charge now.</span></li>
+                    <li><img src="https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/site/2026-12/cast-leo.webp" alt="Leo: a small blond boy in a green dinosaur T-shirt" style="max-height: 185px" loading="lazy"><b>Leo</b><span>Five. Loves dinosaurs.</span></li>
+                    <li><img src="https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/site/2026-12/cast-jetplane.webp" alt="Jetplane: a drooling teal dinosaur with an orange ruff" style="max-height: 165px" loading="lazy"><b>Jetplane</b><span>Dinosaur. Farts in colors.</span></li>
+                </ul>
+                <p style="margin-top: 2rem"><a class="btn btn-primary" href="https://github.com/bborn/rex-marks-the-spot/blob/main/screenplay/Fairy%20Dinosaur%20Date%20Night.md">Read the screenplay</a> <a class="btn btn-secondary" href="characters.html">Meet the characters</a></p>
+            </div>
+        </section>
+
+        <section class="band">
+            <div class="wrap beside">
+                <div>
+                    <h2>From the blog</h2>
+                    <ul class="linklist" style="columns: 1">
+                        <li><a href="blog/posts/draft-it-badly-dec-31.html">Draft It Badly, for Free</a><br>What changed in December, and what it cost.</li>
+                        <li><a href="blog/posts/where-the-filter-draws-the-line-aug-28.html">Where The Filter Draws The Line</a><br>A charging T. rex was fine. Two kids in a parked police car were not.</li>
+                        <li><a href="blog/posts/rigging-reality-check-feb-13.html">Rigging Reality Check</a><br>Four approaches, four different kinds of failure.</li>
+                    </ul>
+                </div>
+                <div>
+                    <h2>Look around</h2>
+                    <p>There's almost a year of work behind this, including hundreds of storyboards and plenty of dead ends. <a href="archive.html">It's all in the archive.</a></p>
+                    <p>The code is open. If you have a Linux computer with a graphics card, you can <a href="https://github.com/bborn/rex-marks-the-spot/tree/main/previz">make the draft yourself</a> or <a href="https://github.com/bborn/rex-marks-the-spot/blob/main/CONTRIBUTING.md">help make the movie</a>.</p>
                 </div>
             </div>
         </section>
@@ -251,32 +141,21 @@
     <footer class="site-footer">
         <div class="container">
             <div class="footer-content">
-                <div class="footer-brand">
-                    <span class="logo-icon">🦖</span>
-                    <span>Rex Marks The Spot</span>
-                </div>
-                <p class="footer-tagline">Making a movie with AI. We'll see how it goes.</p>
-                <div class="footer-social">
-                    <a href="https://github.com/bborn/rex-marks-the-spot" target="_blank" rel="noopener" title="GitHub">
-                        <svg viewBox="0 0 24 24"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg>
-                    </a>
-                    <a href="https://twitter.com/rex_the_movie" target="_blank" rel="noopener" title="Twitter/X @rex_the_movie">
-                        <svg viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
-                    </a>
-                </div>
-                <nav class="footer-nav">
-                    <a href="index.html">Home</a>
-                    <a href="production.html">Production</a>
-                    <a href="blog/index.html">Blog</a>
+                <p class="footer-tagline">Fairy Dinosaur Date Night is a movie in progress by Bruno Bornsztein.</p>
+                <nav class="footer-nav" aria-label="Footer">
                     <a href="about.html">About</a>
-                    <a href="links.html">Links</a>
+                    <a href="https://github.com/bborn/rex-marks-the-spot">GitHub</a>
+                    <a href="https://twitter.com/rex_the_movie">Twitter/X</a>
+                    <a href="https://github.com/bborn/rex-marks-the-spot/blob/main/CONTRIBUTING.md">Help make it</a>
+                    <a href="wip.html">Every asset</a>
                 </nav>
-                <p class="footer-copyright">© 2026 Rex Marks The Spot. Made with creativity and AI assistance.</p>
+                <p class="footer-copyright">&copy; 2026 Bruno Bornsztein. The code is open source. The story, characters and film are not.</p>
             </div>
         </div>
     </footer>
 
     <script src="js/main.js"></script>
+    <script src="js/wipe.js"></script>
     <script src="js/chat-widget.js"></script>
 </body>
 </html>

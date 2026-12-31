@@ -3,167 +3,100 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Tech Deep-Dives - Rex Marks The Spot</title>
-    <meta name="description" content="Technical deep-dives into the tools and techniques we're building for AI-assisted filmmaking.">
+    <title>How it's made: Fairy Dinosaur Date Night</title>
+    <meta name="description" content="From a script to a talking, moving scene, step by step.">
+    <meta property="og:title" content="How it's made: Fairy Dinosaur Date Night">
+    <meta property="og:description" content="From a script to a talking, moving scene, step by step.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://rexmarksthespot.com/tech.html">
+    <meta property="og:image" content="https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/site/2026-12/pair-final.jpg">
+    <meta name="twitter:card" content="summary_large_image">
     <link rel="stylesheet" href="css/style.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 </head>
 <body>
     <header class="site-header">
-        <nav class="nav-container">
-            <a href="index.html" class="logo">
-                <span class="logo-icon">🦖</span>
-                <span class="logo-text">Rex Marks The Spot</span>
-            </a>
-            <button class="mobile-menu-toggle" aria-label="Toggle menu">
-                <span></span>
-                <span></span>
-                <span></span>
+        <nav class="nav-container" aria-label="Main">
+            <a href="index.html" class="logo"><span class="logo-text">Rex Marks The Spot</span></a>
+            <button class="mobile-menu-toggle" aria-label="Menu" aria-expanded="false">
+                <span></span><span></span><span></span>
             </button>
             <ul class="nav-links">
                 <li><a href="index.html">Home</a></li>
-                <li><a href="production.html">Production</a></li>
+                <li><a href="tech.html" class="active" aria-current="page">How it's made</a></li>
+                <li><a href="experiments.html">What works</a></li>
+                <li><a href="characters.html">Characters</a></li>
                 <li><a href="blog/index.html">Blog</a></li>
-                <li><a href="about.html" class="active">About</a></li>
-                <li><a href="links.html">Links</a></li>
-                <li><a href="wip.html">WIP</a></li>
+                <li><a href="archive.html">Archive</a></li>
             </ul>
         </nav>
     </header>
 
     <main>
-        <section class="page-header">
-            <div class="container">
-                <h1>Tech Deep-Dives</h1>
-                <p>Detailed breakdowns of the tools, techniques, and automation we're building for AI-assisted animation production.</p>
-            </div>
+        <section class="wrap band" style="padding-bottom: var(--space-xl)">
+            <h1>How a scene gets made</h1>
+            <p class="lede">I write and direct. Claude writes the code. Every scene starts as a rough 3D draft, because a draft is free to get wrong.</p>
         </section>
-
-        <section class="tech-section">
-            <div class="container">
-                <h2>Our Tech Stack</h2>
-                <div class="tech-grid">
-                    <div class="tech-card">
-                        <h3><span class="tech-icon">🎬</span> Bloodshot</h3>
-                        <p>Open-source 3D renderer. It draws our low-res drafts from code, on our own machine.</p>
-                    </div>
-
-                    <div class="tech-card">
-                        <h3><span class="tech-icon">🎥</span> BloodGrip</h3>
-                        <p>Camera moves and cut checks. Shots stay still unless the story calls for a move.</p>
-                    </div>
-
-                    <div class="tech-card">
-                        <h3><span class="tech-icon">🔊</span> Bloodsynth</h3>
-                        <p>Sound effects and forest ambience, made from code and timed from the animation.</p>
-                    </div>
-
-                    <div class="tech-card">
-                        <h3><span class="tech-icon">🙂</span> ICT-FaceKit</h3>
-                        <p>The face shapes behind Mia and Leo's talking faces.</p>
-                    </div>
-
-                    <div class="tech-card">
-                        <h3><span class="tech-icon">🤖</span> Claude</h3>
-                        <p>Writes the code for the animation, faces, cameras and tools, and checks the results.</p>
-                    </div>
-
-                    <div class="tech-card">
-                        <h3><span class="tech-icon">🐍</span> Python</h3>
-                        <p>Animation, faces, camera scoring and validation are mostly Python.</p>
-                    </div>
+        <div class="wipe" data-video="https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/site/2026-12/pair-swamp.mp4">
+            <img class="wipe-final" src="https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/site/2026-12/pair-final.jpg" alt="Mia, Jetplane the dinosaur and Leo in a misty Jurassic swamp, finished with AI video">
+            <img class="wipe-draft" src="https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/site/2026-12/pair-draft.jpg" alt="The same moment as a simpler 3D draft">
+            <input type="range" min="0" max="100" value="50" step="0.5" aria-label="Slide between the 3D draft and the finished look">
+            <span class="wipe-line"></span>
+            <span class="wipe-tag l">My 3D draft</span>
+            <span class="wipe-tag r">Finished with AI video</span>
+            <button class="wipe-toggle" type="button">Play</button>
+        </div>
+        <section class="wrap band" style="padding-top: var(--space-2xl)">
+            <ol class="steps">
+                <li><div><h3>Bodies</h3><p>Code poses Mia, Leo, Jetplane and their props, 48 times a second. Nobody drags a mouse. If Leo needs to lean in more, the code changes and the shot renders again.</p></div><div></div></li>
+                <li><div><h3>Faces</h3><p>Each kid gets a face that can talk, blink and look around, shaped from USC's open ICT-FaceKit. The mouth shapes follow the dialogue.</p></div><figure><video controls playsinline preload="none" poster="https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/site/2026-12/leo-milk.jpg" aria-label="Leo smells the milk and says it is fine"><source src="https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/site/2026-12/leo-milk.mp4" type="video/mp4"></video><figcaption>Leo, lying about milk. Sound on.</figcaption></figure></li>
+                <li><div><h3>Cameras</h3><p>A script tries thousands of setups, scores the framing and the cuts, and picks a sequence. The camera holds still unless the story gives it a reason to move.</p></div><figure><video controls playsinline preload="none" poster="https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/site/2026-12/cameras.jpg" aria-label="The same moment filmed three ways"><source src="https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/site/2026-12/cameras.mp4" type="video/mp4"></video><figcaption>One moment, three cameras.</figcaption></figure></li>
+                <li><div><h3>Sound</h3><p>Another script finds the landings, bites and licks in the animation and makes a sound for each with Bloodsynth.</p></div><div></div></li>
+                <li><div><h3>Render</h3><p>Bloodshot draws the draft at 640 by 360 on a Linux machine I own, and a denoiser cleans it up. About a second a frame. Only the shots that changed get rendered again.</p></div><div></div></li>
+                <li><div><h3>Notes, then again</h3><p>I watch it and complain. Leo bounces. That arm is too long. The camera is floating. Claude fixes the code. The snack scene has been around this loop seven times.</p></div><figure><div class="pairs"><img src="https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/site/2026-12/arm-long.jpg" alt="Leo with an arm that is too long" loading="lazy"><img src="https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/site/2026-12/arm-long-fixed.jpg" alt="Leo with the arm fixed" loading="lazy"></div><figcaption>One of the notes: before and after.</figcaption></figure></li>
+                <li><div><h3>Repaint it</h3><p>Once a draft is approved, Gemini Omni can repaint it with real-looking hair, skin and forest. I've tested this on two scenes. I'm not paying for more until the drafts are better.</p></div><figure><video controls playsinline preload="none" poster="https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/site/2026-12/scene26.jpg" aria-label="Leo introduces Jetplane, finished with AI video"><source src="https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/site/2026-12/scene26.mp4" type="video/mp4"></video><figcaption>Scene 26, after the repaint.</figcaption></figure></li>
+            </ol>
+        </section>
+        <section class="band night">
+            <div class="wrap">
+                <h2>The tools</h2>
+                <div class="verdicts">
+                    <div><h3 style="border-color: #3f9b85">Claude</h3><p>Writes nearly all the code and checks its own stills.</p></div>
+                    <div><h3 style="border-color: #3f9b85">Bloodshot</h3><p>Open-source 3D renderer. Draws the drafts.</p></div>
+                    <div><h3 style="border-color: #3f9b85">BloodGrip</h3><p>Camera moves and cut checks.</p></div>
+                    <div><h3 style="border-color: #3f9b85">Bloodsynth</h3><p>Sound effects made from code.</p></div>
+                    <div><h3 style="border-color: #3f9b85">ICT-FaceKit</h3><p>Face shapes from USC.</p></div>
+                    <div><h3 style="border-color: #3f9b85">Gemini</h3><p>Character art, storyboards, and Omni for the repaint.</p></div>
                 </div>
             </div>
         </section>
-
-        <section class="tech-section">
-            <div class="container">
-                <div class="bts-content">
-                    <h2>How a Scene Gets Drafted</h2>
-                    <p>Every scene starts as a low-res 3D draft, made for free on our own machine. That is where movement, faces, cameras and timing get fixed.</p>
-                    <pre><code>Bodies → Faces → Cameras → Film → Sound → Render → Director's notes
-  ↑                                                        │
-  └──────────────────── Fix and redo ──────────────────────┘</code></pre>
-                    <h3>Bodies</h3>
-                    <p>Code poses Mia, Leo, Jetplane and their props through the scene.</p>
-                    <h3>Faces</h3>
-                    <p>Each child gets a face that can talk, blink and look around, with mouth shapes matched to the dialogue.</p>
-                    <h3>Cameras</h3>
-                    <p>A script tries thousands of camera setups against the animation, scores the framing and cuts, and picks a sequence.</p>
-                    <h3>Sound</h3>
-                    <p>Another script reads the animation, finds landings, bites, licks and cloth moves, and makes matching effects.</p>
-                    <h3>Render</h3>
-                    <p>The draft renders at 640x360 and is cleaned up with a denoiser. Only changed shots are rendered again.</p>
-                    <p><a href="https://github.com/bborn/rex-marks-the-spot/tree/main/previz">Make the draft yourself &rarr;</a></p>
-                </div>
-            </div>
-        </section>
-
-        <section class="tech-section">
-            <div class="container">
-                <div class="bts-content">
-                    <h2>What Comes After the Draft</h2>
-                    <p>In early tests, Gemini Omni turned a draft into finished-looking video. It copies the draft closely, mistakes included, so problems get fixed in the draft first. We aren't paying for final shots yet.</p>
-                </div>
-            </div>
-        </section>
-
-        <section class="tech-section">
-            <div class="container">
-                <div class="bts-content">
-                    <h2>Challenges &amp; Open Questions</h2>
-                    <h3>One Scene So Far</h3>
-                    <p>The code is built around one scene. Making it work for any scene is a big next step, and a good place to help.</p>
-                    <h3>Movement That Feels Alive</h3>
-                    <p>Early drafts bounced too much and had arms that bent wrong. Simple rules helped: one clear action, then stillness.</p>
-                    <h3>Quality Checks</h3>
-                    <p>Numbers can catch a folded elbow, but not whether a moment is funny. A person still has to watch every draft.</p>
-                </div>
-            </div>
-        </section>
-
-        <section class="tech-section">
-            <div class="container">
-                <div class="bts-content">
-                    <h2>What's Next</h2>
-                    <p>Building the cave hideout as a real 3D set, then bodies for the rest of the cast.</p>
-                    <p>Follow the <a href="blog/index.html">blog</a> for updates.</p>
-                </div>
-            </div>
+        <section class="wrap band">
+            <h2>Try it yourself</h2>
+            <p class="lede">Two commands set it up and make the snack scene draft. You need Linux, Docker and a graphics card. I've only run it on one computer, so tell me what breaks.</p>
+            <p><a class="btn btn-primary" href="https://github.com/bborn/rex-marks-the-spot/tree/main/previz">Get the code</a> <a class="btn btn-secondary" href="experiments.html">See what works and what doesn't</a></p>
         </section>
     </main>
 
     <footer class="site-footer">
         <div class="container">
             <div class="footer-content">
-                <div class="footer-brand">
-                    <span class="logo-icon">🦖</span>
-                    <span>Rex Marks The Spot</span>
-                </div>
-                <p class="footer-tagline">Making a movie with AI. We'll see how it goes.</p>
-                <div class="footer-social">
-                    <a href="https://github.com/bborn/rex-marks-the-spot" target="_blank" rel="noopener" title="GitHub">
-                        <svg viewBox="0 0 24 24"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg>
-                    </a>
-                    <a href="https://twitter.com/rex_the_movie" target="_blank" rel="noopener" title="Twitter/X @rex_the_movie">
-                        <svg viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
-                    </a>
-                </div>
-                <nav class="footer-nav">
-                    <a href="index.html">Home</a>
-                    <a href="production.html">Production</a>
-                    <a href="blog/index.html">Blog</a>
+                <p class="footer-tagline">Fairy Dinosaur Date Night is a movie in progress by Bruno Bornsztein.</p>
+                <nav class="footer-nav" aria-label="Footer">
                     <a href="about.html">About</a>
-                    <a href="links.html">Links</a>
+                    <a href="https://github.com/bborn/rex-marks-the-spot">GitHub</a>
+                    <a href="https://twitter.com/rex_the_movie">Twitter/X</a>
+                    <a href="https://github.com/bborn/rex-marks-the-spot/blob/main/CONTRIBUTING.md">Help make it</a>
+                    <a href="wip.html">Every asset</a>
                 </nav>
-                <p class="footer-copyright">© 2026 Rex Marks The Spot. Made with creativity and AI assistance.</p>
+                <p class="footer-copyright">&copy; 2026 Bruno Bornsztein. The code is open source. The story, characters and film are not.</p>
             </div>
         </div>
     </footer>
 
     <script src="js/main.js"></script>
+    <script src="js/wipe.js"></script>
     <script src="js/chat-widget.js"></script>
 </body>
 </html>
