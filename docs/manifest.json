@@ -1,10 +1,10 @@
 {
-  "generated": "2027-01-01T12:16:05.580193Z",
-  "totalAssets": 1900,
+  "generated": "2027-01-01T18:12:17.602059Z",
+  "totalAssets": 1902,
   "categories": {
     "Characters": 401,
     "Other": 218,
-    "Storyboards": 906,
+    "Storyboards": 908,
     "Animatics": 279,
     "Props": 20,
     "Branding": 10,
@@ -18,7 +18,7 @@
       "name": "ruben_turnaround_APPROVED.png",
       "url": "https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/characters/ruben/ruben_turnaround_APPROVED.png",
       "size": -1,
-      "modTime": "2027-01-01T12:16:05.564989132Z",
+      "modTime": "2027-01-01T18:12:17.589784162Z",
       "category": "Characters",
       "type": "image"
     },
@@ -27,7 +27,7 @@
       "name": "family-portrait.jpg",
       "url": "https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/promo/family-portrait.jpg",
       "size": -1,
-      "modTime": "2027-01-01T12:16:05.564989132Z",
+      "modTime": "2027-01-01T18:12:17.589784162Z",
       "category": "Other",
       "type": "image"
     },
@@ -36,7 +36,7 @@
       "name": "ruben-jetplane.jpg",
       "url": "https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/promo/ruben-jetplane.jpg",
       "size": -1,
-      "modTime": "2027-01-01T12:16:05.564989132Z",
+      "modTime": "2027-01-01T18:12:17.589784162Z",
       "category": "Other",
       "type": "image"
     },
@@ -45,9 +45,36 @@
       "name": "trailer-music-suno.mp3",
       "url": "https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/youtube/trailer-music-suno.mp3",
       "size": -1,
-      "modTime": "2027-01-01T12:16:05.564989132Z",
+      "modTime": "2027-01-01T18:12:17.589784162Z",
       "category": "Other",
       "type": "audio"
+    },
+    {
+      "path": "storyboards/v9/scene-01/scene-01-1A-hero.png",
+      "name": "scene-01-1A-hero.png",
+      "url": "https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/storyboards/v9/scene-01/scene-01-1A-hero.png",
+      "size": 672450,
+      "modTime": "2027-01-01T16:42:48.119261750Z",
+      "category": "Storyboards",
+      "type": "image"
+    },
+    {
+      "path": "previews/scene01-pilot-v3/sketch_1I.jpg",
+      "name": "sketch_1I.jpg",
+      "url": "https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/previews/scene01-pilot-v3/sketch_1I.jpg",
+      "size": 45551,
+      "modTime": "2027-01-01T15:38:38.586920437Z",
+      "category": "Other",
+      "type": "image"
+    },
+    {
+      "path": "storyboards/v8/scene-01/scene-01-look-kitchen.png",
+      "name": "scene-01-look-kitchen.png",
+      "url": "https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/storyboards/v8/scene-01/scene-01-look-kitchen.png",
+      "size": 614786,
+      "modTime": "2027-01-01T14:04:51.587085300Z",
+      "category": "Storyboards",
+      "type": "image"
     },
     {
       "path": "storyboards/v7/scene-01/scene-01-look-exterior.png",
@@ -92,15 +119,6 @@
       "size": 790294,
       "modTime": "2026-12-31T19:00:42.817298464Z",
       "category": "Storyboards",
-      "type": "image"
-    },
-    {
-      "path": "previews/scene01-pilot-v3/sketch_1I.jpg",
-      "name": "sketch_1I.jpg",
-      "url": "https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/previews/scene01-pilot-v3/sketch_1I.jpg",
-      "size": 179066,
-      "modTime": "2026-12-31T18:50:00.034907307Z",
-      "category": "Other",
       "type": "image"
     },
     {
