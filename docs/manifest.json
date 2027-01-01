@@ -1,10 +1,10 @@
 {
-  "generated": "2026-12-31T18:12:35.383807Z",
-  "totalAssets": 1884,
+  "generated": "2027-01-01T00:28:39.717315Z",
+  "totalAssets": 1897,
   "categories": {
     "Characters": 401,
-    "Other": 207,
-    "Storyboards": 901,
+    "Other": 218,
+    "Storyboards": 903,
     "Animatics": 279,
     "Props": 20,
     "Branding": 10,
@@ -18,7 +18,7 @@
       "name": "ruben_turnaround_APPROVED.png",
       "url": "https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/characters/ruben/ruben_turnaround_APPROVED.png",
       "size": -1,
-      "modTime": "2026-12-31T18:12:35.370617201Z",
+      "modTime": "2027-01-01T00:28:39.701577798Z",
       "category": "Characters",
       "type": "image"
     },
@@ -27,7 +27,7 @@
       "name": "family-portrait.jpg",
       "url": "https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/promo/family-portrait.jpg",
       "size": -1,
-      "modTime": "2026-12-31T18:12:35.370617201Z",
+      "modTime": "2027-01-01T00:28:39.701577798Z",
       "category": "Other",
       "type": "image"
     },
@@ -36,7 +36,7 @@
       "name": "ruben-jetplane.jpg",
       "url": "https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/promo/ruben-jetplane.jpg",
       "size": -1,
-      "modTime": "2026-12-31T18:12:35.370617201Z",
+      "modTime": "2027-01-01T00:28:39.701577798Z",
       "category": "Other",
       "type": "image"
     },
@@ -45,9 +45,126 @@
       "name": "trailer-music-suno.mp3",
       "url": "https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/youtube/trailer-music-suno.mp3",
       "size": -1,
-      "modTime": "2026-12-31T18:12:35.370617201Z",
+      "modTime": "2027-01-01T00:28:39.701577798Z",
       "category": "Other",
       "type": "audio"
+    },
+    {
+      "path": "storyboards/v7/scene-01/scene-01-1A-hero.png",
+      "name": "scene-01-1A-hero.png",
+      "url": "https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/storyboards/v7/scene-01/scene-01-1A-hero.png",
+      "size": 691491,
+      "modTime": "2026-12-31T23:32:41.429479418Z",
+      "category": "Storyboards",
+      "type": "image"
+    },
+    {
+      "path": "storyboards/v6/scene-01/scene-01-1A-hero.png",
+      "name": "scene-01-1A-hero.png",
+      "url": "https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/storyboards/v6/scene-01/scene-01-1A-hero.png",
+      "size": 790294,
+      "modTime": "2026-12-31T19:00:42.817298464Z",
+      "category": "Storyboards",
+      "type": "image"
+    },
+    {
+      "path": "previews/scene01-pilot-v3/sketch_1I.jpg",
+      "name": "sketch_1I.jpg",
+      "url": "https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/previews/scene01-pilot-v3/sketch_1I.jpg",
+      "size": 179066,
+      "modTime": "2026-12-31T18:50:00.034907307Z",
+      "category": "Other",
+      "type": "image"
+    },
+    {
+      "path": "previews/scene01-pilot-v3/sketch_1D.jpg",
+      "name": "sketch_1D.jpg",
+      "url": "https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/previews/scene01-pilot-v3/sketch_1D.jpg",
+      "size": 147809,
+      "modTime": "2026-12-31T18:49:59.984994597Z",
+      "category": "Other",
+      "type": "image"
+    },
+    {
+      "path": "previews/scene01-pilot-v3/key_1I.jpg",
+      "name": "key_1I.jpg",
+      "url": "https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/previews/scene01-pilot-v3/key_1I.jpg",
+      "size": 519134,
+      "modTime": "2026-12-31T18:49:59.934349888Z",
+      "category": "Other",
+      "type": "image"
+    },
+    {
+      "path": "previews/scene01-pilot-v3/key_1D.jpg",
+      "name": "key_1D.jpg",
+      "url": "https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/previews/scene01-pilot-v3/key_1D.jpg",
+      "size": 593944,
+      "modTime": "2026-12-31T18:49:59.883761929Z",
+      "category": "Other",
+      "type": "image"
+    },
+    {
+      "path": "previews/scene01-pilot-v3/key_1D_a_rejected.jpg",
+      "name": "key_1D_a_rejected.jpg",
+      "url": "https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/previews/scene01-pilot-v3/key_1D_a_rejected.jpg",
+      "size": 631050,
+      "modTime": "2026-12-31T18:49:59.835264468Z",
+      "category": "Other",
+      "type": "image"
+    },
+    {
+      "path": "previews/scene01-pilot-v3/guide_1I.mp4",
+      "name": "guide_1I.mp4",
+      "url": "https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/previews/scene01-pilot-v3/guide_1I.mp4",
+      "size": 144945,
+      "modTime": "2026-12-31T18:49:59.772862184Z",
+      "category": "Other",
+      "type": "video"
+    },
+    {
+      "path": "previews/scene01-pilot-v3/v3_1I_t2.mp4",
+      "name": "v3_1I_t2.mp4",
+      "url": "https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/previews/scene01-pilot-v3/v3_1I_t2.mp4",
+      "size": 1906971,
+      "modTime": "2026-12-31T18:49:59.769459729Z",
+      "category": "Other",
+      "type": "video"
+    },
+    {
+      "path": "previews/scene01-pilot-v3/v3_1I_t1.mp4",
+      "name": "v3_1I_t1.mp4",
+      "url": "https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/previews/scene01-pilot-v3/v3_1I_t1.mp4",
+      "size": 1922011,
+      "modTime": "2026-12-31T18:49:59.766712273Z",
+      "category": "Other",
+      "type": "video"
+    },
+    {
+      "path": "previews/scene01-pilot-v3/guide_1D.mp4",
+      "name": "guide_1D.mp4",
+      "url": "https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/previews/scene01-pilot-v3/guide_1D.mp4",
+      "size": 191785,
+      "modTime": "2026-12-31T18:49:59.763408859Z",
+      "category": "Other",
+      "type": "video"
+    },
+    {
+      "path": "previews/scene01-pilot-v3/v3_1D_t2.mp4",
+      "name": "v3_1D_t2.mp4",
+      "url": "https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/previews/scene01-pilot-v3/v3_1D_t2.mp4",
+      "size": 2084482,
+      "modTime": "2026-12-31T18:49:59.760133819Z",
+      "category": "Other",
+      "type": "video"
+    },
+    {
+      "path": "previews/scene01-pilot-v3/v3_1D_t1.mp4",
+      "name": "v3_1D_t1.mp4",
+      "url": "https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/previews/scene01-pilot-v3/v3_1D_t1.mp4",
+      "size": 2123732,
+      "modTime": "2026-12-31T18:49:59.756903197Z",
+      "category": "Other",
+      "type": "video"
     },
     {
       "path": "previews/scene01-pilot-v2/key_1G.jpg",
