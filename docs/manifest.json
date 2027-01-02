@@ -1,9 +1,9 @@
 {
-  "generated": "2027-01-02T00:24:07.066573Z",
-  "totalAssets": 1913,
+  "generated": "2027-01-02T06:17:08.723243Z",
+  "totalAssets": 1922,
   "categories": {
     "Characters": 401,
-    "Other": 218,
+    "Other": 227,
     "Storyboards": 919,
     "Animatics": 279,
     "Props": 20,
@@ -18,7 +18,7 @@
       "name": "ruben_turnaround_APPROVED.png",
       "url": "https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/characters/ruben/ruben_turnaround_APPROVED.png",
       "size": -1,
-      "modTime": "2027-01-02T00:24:07.050073462Z",
+      "modTime": "2027-01-02T06:17:08.711136667Z",
       "category": "Characters",
       "type": "image"
     },
@@ -27,7 +27,7 @@
       "name": "family-portrait.jpg",
       "url": "https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/promo/family-portrait.jpg",
       "size": -1,
-      "modTime": "2027-01-02T00:24:07.050073462Z",
+      "modTime": "2027-01-02T06:17:08.711136667Z",
       "category": "Other",
       "type": "image"
     },
@@ -36,7 +36,7 @@
       "name": "ruben-jetplane.jpg",
       "url": "https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/promo/ruben-jetplane.jpg",
       "size": -1,
-      "modTime": "2027-01-02T00:24:07.050073462Z",
+      "modTime": "2027-01-02T06:17:08.711136667Z",
       "category": "Other",
       "type": "image"
     },
@@ -45,9 +45,90 @@
       "name": "trailer-music-suno.mp3",
       "url": "https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/youtube/trailer-music-suno.mp3",
       "size": -1,
-      "modTime": "2027-01-02T00:24:07.050073462Z",
+      "modTime": "2027-01-02T06:17:08.711136667Z",
       "category": "Other",
       "type": "audio"
+    },
+    {
+      "path": "previews/scene01-t1/muse_frames.png",
+      "name": "muse_frames.png",
+      "url": "https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/previews/scene01-t1/muse_frames.png",
+      "size": 1655741,
+      "modTime": "2027-01-02T01:27:29.549369516Z",
+      "category": "Other",
+      "type": "image"
+    },
+    {
+      "path": "previews/scene01-t1/muse.mp4",
+      "name": "muse.mp4",
+      "url": "https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/previews/scene01-t1/muse.mp4",
+      "size": 4435252,
+      "modTime": "2027-01-02T01:27:29.516730109Z",
+      "category": "Other",
+      "type": "video"
+    },
+    {
+      "path": "previews/scene01-t1/omni_frames.png",
+      "name": "omni_frames.png",
+      "url": "https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/previews/scene01-t1/omni_frames.png",
+      "size": 823908,
+      "modTime": "2027-01-02T00:34:52.027940389Z",
+      "category": "Other",
+      "type": "image"
+    },
+    {
+      "path": "previews/scene01-t1/omni_jitter_strip.png",
+      "name": "omni_jitter_strip.png",
+      "url": "https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/previews/scene01-t1/omni_jitter_strip.png",
+      "size": 1083178,
+      "modTime": "2027-01-02T00:34:52.026308562Z",
+      "category": "Other",
+      "type": "image"
+    },
+    {
+      "path": "previews/scene01-t1/omni.mp4",
+      "name": "omni.mp4",
+      "url": "https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/previews/scene01-t1/omni.mp4",
+      "size": 311780,
+      "modTime": "2027-01-02T00:34:52.013287482Z",
+      "category": "Other",
+      "type": "video"
+    },
+    {
+      "path": "previews/scene01-t1/clay.mp4",
+      "name": "clay.mp4",
+      "url": "https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/previews/scene01-t1/clay.mp4",
+      "size": 62984,
+      "modTime": "2027-01-02T00:34:51.818693067Z",
+      "category": "Other",
+      "type": "video"
+    },
+    {
+      "path": "previews/scene01-t1/plate_1F.png",
+      "name": "plate_1F.png",
+      "url": "https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/previews/scene01-t1/plate_1F.png",
+      "size": 57028,
+      "modTime": "2027-01-02T00:34:51.704669042Z",
+      "category": "Other",
+      "type": "image"
+    },
+    {
+      "path": "previews/scene01-t1/plate_1E.png",
+      "name": "plate_1E.png",
+      "url": "https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/previews/scene01-t1/plate_1E.png",
+      "size": 79457,
+      "modTime": "2027-01-02T00:34:51.657453413Z",
+      "category": "Other",
+      "type": "image"
+    },
+    {
+      "path": "previews/scene01-t1/plate_look.png",
+      "name": "plate_look.png",
+      "url": "https://pub-97d84d215bf5412b8f7d32e7b9047c54.r2.dev/previews/scene01-t1/plate_look.png",
+      "size": 1287351,
+      "modTime": "2027-01-02T00:34:51.601720271Z",
+      "category": "Other",
+      "type": "image"
     },
     {
       "path": "storyboards/v10/scene-01/scene-01-1I.png",
